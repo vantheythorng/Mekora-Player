@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -57,6 +58,7 @@ import com.kwan.multidownloader.ui.components.LocalCompactBars
 import com.kwan.multidownloader.ui.components.dropUnlessResumed
 import com.kwan.multidownloader.ui.downloads.DownloadsScreen
 import com.kwan.multidownloader.ui.home.HomeScreen
+import com.kwan.multidownloader.ui.home.HomeTab
 import com.kwan.multidownloader.ui.settings.LicencesScreen
 import com.kwan.multidownloader.ui.settings.SettingsScreen
 import com.kwan.multidownloader.ui.theme.AppTheme
@@ -69,8 +71,13 @@ import org.koin.compose.koinInject
 @Serializable
 object HomeRoute
 
+/** Paste a link and download it. */
 @Serializable
-object DownloadsRoute
+object DownloadRoute
+
+/** Downloads: active, completed and failed. */
+@Serializable
+object LibraryRoute
 
 @Serializable
 object SettingsRoute
@@ -83,7 +90,8 @@ private data class TopLevelRoute(val route: Any, val labelRes: Int, val icon: Im
 
 private val topLevelRoutes = listOf(
     TopLevelRoute(HomeRoute, R.string.nav_home, Icons.Filled.Home, titleRes = R.string.app_name),
-    TopLevelRoute(DownloadsRoute, R.string.nav_downloads, Icons.Filled.Download),
+    TopLevelRoute(DownloadRoute, R.string.nav_download, Icons.Filled.Download),
+    TopLevelRoute(LibraryRoute, R.string.nav_library, Icons.Filled.VideoLibrary),
     TopLevelRoute(SettingsRoute, R.string.nav_settings, Icons.Filled.Settings),
 )
 
@@ -135,7 +143,7 @@ private fun AppRoot(openDownloadsRequests: Int, settingsRepository: SettingsRepo
     val backStackEntry = navController.currentBackStackEntryAsState().value
     val destination = backStackEntry?.destination
     val onLicences = destination?.hasRoute(LicencesRoute::class) == true
-    val onDownloads = destination?.hasRoute(DownloadsRoute::class) == true
+    val onLibrary = destination?.hasRoute(LibraryRoute::class) == true
     val current = topLevelRoutes.firstOrNull { item -> destination?.hierarchy?.any { it.hasRoute(item.route::class) } == true }
         ?: topLevelRoutes.first()
     val title = stringResource(if (onLicences) R.string.licences_title else current.titleRes)
@@ -144,7 +152,7 @@ private fun AppRoot(openDownloadsRequests: Int, settingsRepository: SettingsRepo
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     LaunchedEffect(openDownloadsRequests) {
-        if (openDownloadsRequests > 0) navController.navigateTopLevel(DownloadsRoute)
+        if (openDownloadsRequests > 0) navController.navigateTopLevel(LibraryRoute)
     }
 
     // First launch: personal-use / copyright notice before anything else (settings loaded, not yet accepted).
@@ -161,16 +169,19 @@ private fun AppRoot(openDownloadsRequests: Int, settingsRepository: SettingsRepo
             // The bar is outside the NavHost, so guard back with the screen's own entry, not the activity.
             val popBack: () -> Unit = { navController.popBackStack() }
             val onBack = if (onLicences && backStackEntry != null) popBack.dropUnlessResumed(backStackEntry) else null
-            if (!onDownloads) AppTopBar(title = title, onBack = onBack)
+            if (!onLibrary) AppTopBar(title = title, onBack = onBack)
         },
         bottomBar = { if (!onLicences) BottomBar(navController) },
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = HomeRoute,
+            startDestination = DownloadRoute,
             modifier = Modifier.padding(innerPadding),
         ) {
             composable<HomeRoute> {
+                HomeTab()
+            }
+            composable<DownloadRoute> {
                 HomeScreen(onEnqueued = {
                     Toast.makeText(context, R.string.added_to_queue, Toast.LENGTH_SHORT).show()
                     // Ask for POST_NOTIFICATIONS (33+) the first time a download is queued.
@@ -181,10 +192,10 @@ private fun AppRoot(openDownloadsRequests: Int, settingsRepository: SettingsRepo
                         askedForNotifications = true
                         notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }
-                    navController.navigateTopLevel(DownloadsRoute)
+                    navController.navigateTopLevel(LibraryRoute)
                 })
             }
-            composable<DownloadsRoute> {
+            composable<LibraryRoute> {
                 DownloadsScreen()
             }
             composable<SettingsRoute> {
