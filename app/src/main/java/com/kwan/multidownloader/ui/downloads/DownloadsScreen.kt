@@ -44,7 +44,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,7 +80,7 @@ fun DownloadsScreen(
     onPlayNext: (List<DownloadEntity>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var selected by rememberSaveable { mutableStateOf(DownloadsTab.ACTIVE) }
+    val selected by viewModel.selectedTab.collectAsStateWithLifecycle()
     val items by viewModel.tabs.getValue(selected).collectAsStateWithLifecycle()
     val selection by viewModel.selection.collectAsStateWithLifecycle()
     val typeFilter by viewModel.typeFilter.collectAsStateWithLifecycle()
@@ -131,10 +130,7 @@ fun DownloadsScreen(
             DownloadsTab.entries.forEach { tab ->
                 Tab(
                     selected = tab == selected,
-                    onClick = {
-                        selected = tab
-                        viewModel.clearSelection()
-                    },
+                    onClick = { viewModel.selectTab(tab) },
                     text = { Text(stringResource(tab.titleRes)) },
                 )
             }

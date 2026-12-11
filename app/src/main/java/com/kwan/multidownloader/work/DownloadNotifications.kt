@@ -21,6 +21,7 @@ import com.kwan.multidownloader.data.db.DownloadEntity
 import com.kwan.multidownloader.domain.Status
 import com.kwan.multidownloader.engine.ErrorKind
 import com.kwan.multidownloader.share.ShareIntents
+import com.kwan.multidownloader.ui.downloads.DownloadsTab
 import com.kwan.multidownloader.ui.components.errorText
 
 /** Channels: Progress (low, ongoing), Completed (Open/Share), Errors (Retry). */
@@ -61,7 +62,7 @@ class DownloadNotifications(private val context: Context) {
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setGroup(GROUP_PROGRESS)
-            .setContentIntent(openDownloadsIntent())
+            .setContentIntent(openDownloadsIntent(DownloadsTab.ACTIVE))
             .addAction(0, context.getString(R.string.action_cancel), actionIntent(NotificationActionReceiver.ACTION_CANCEL, task.id))
             .build()
     }
@@ -88,7 +89,7 @@ class DownloadNotifications(private val context: Context) {
                 .setGroup(GROUP_PROGRESS)
                 .setGroupSummary(true)
                 .setSilent(true)
-                .setContentIntent(openDownloadsIntent())
+                .setContentIntent(openDownloadsIntent(DownloadsTab.ACTIVE))
                 .build()
         )
     }
@@ -103,7 +104,7 @@ class DownloadNotifications(private val context: Context) {
             .setContentTitle(task.title ?: task.sourceUrl)
             .setContentText("$where · $size")
             .setAutoCancel(true)
-            .setContentIntent(openDownloadsIntent())
+            .setContentIntent(openDownloadsIntent(DownloadsTab.COMPLETED))
             .addAction(0, context.getString(R.string.action_open), activityIntent(task.id, 1, ShareIntents.open(saved.uri, saved.mimeType)))
             .addAction(
                 0,
@@ -122,7 +123,7 @@ class DownloadNotifications(private val context: Context) {
             .setContentTitle(context.getString(R.string.download_failed, task.title ?: task.sourceUrl))
             .setContentText(errorText(context.resources, kind, fallback))
             .setAutoCancel(true)
-            .setContentIntent(openDownloadsIntent())
+            .setContentIntent(openDownloadsIntent(DownloadsTab.FAILED))
             .addAction(0, context.getString(R.string.action_retry), actionIntent(NotificationActionReceiver.ACTION_RETRY, task.id))
             .build()
         manager.notify(task.id, RESULT_ID, notification)
@@ -140,11 +141,16 @@ class DownloadNotifications(private val context: Context) {
         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
-    private fun openDownloadsIntent(): PendingIntent {
+    /**
+     * Opens Library on [tab]. Each tab has its own action, so these never replace each other, nor
+     * the player notification's (PendingIntents that differ only in extras are the same one).
+     */
+    private fun openDownloadsIntent(tab: DownloadsTab): PendingIntent {
         val intent = Intent(context, MainActivity::class.java)
-            .putExtra(MainActivity.EXTRA_OPEN_DOWNLOADS, true)
+            .setAction(MainActivity.ACTION_OPEN_DOWNLOADS + "." + tab.name)
+            .putExtra(MainActivity.EXTRA_DOWNLOADS_TAB, tab.name)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        return PendingIntent.getActivity(context, tab.ordinal, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
     private fun activityIntent(taskId: String, slot: Int, intent: Intent): PendingIntent =

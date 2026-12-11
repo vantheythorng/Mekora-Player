@@ -44,7 +44,9 @@ class PlaybackService : MediaSessionService() {
         val openPlayer = PendingIntent.getActivity(
             this,
             0,
-            Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN_PLAYER, true),
+            Intent(this, MainActivity::class.java)
+                .setAction(MainActivity.ACTION_OPEN_PLAYER)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         session = MediaSession.Builder(this, player).setSessionActivity(openPlayer).setCallback(SessionCallback(player)).build()

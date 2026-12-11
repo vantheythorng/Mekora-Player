@@ -69,6 +69,7 @@ import com.kwan.multidownloader.playback.PlayableMedia
 import com.kwan.multidownloader.playback.toPlayable
 import com.kwan.multidownloader.ui.downloads.DownloadDialogs
 import com.kwan.multidownloader.ui.downloads.DownloadsScreen
+import com.kwan.multidownloader.ui.downloads.DownloadsTab
 import com.kwan.multidownloader.ui.downloads.DownloadsViewModel
 import com.kwan.multidownloader.ui.downloads.mediaActions
 import com.kwan.multidownloader.ui.downloads.rowActions
@@ -140,6 +141,9 @@ class MainActivity : ComponentActivity() {
     /** Bumped whenever the player's notification asks to open the full-screen player. */
     private var openPlayerRequests by mutableIntStateOf(0)
 
+    /** The Library tab the last download notification asked for. */
+    private var openDownloadsTab by mutableStateOf(DownloadsTab.ACTIVE)
+
     private val settingsRepository: SettingsRepository by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -157,7 +161,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handleIntent(intent)
         setContent {
             AppTheme {
-                AppRoot(openDownloadsRequests = openDownloadsRequests, openPlayerRequests = openPlayerRequests)
+                AppRoot(openDownloadsRequests = openDownloadsRequests, openDownloadsTab = openDownloadsTab, openPlayerRequests = openPlayerRequests)
             }
         }
     }
@@ -167,20 +171,34 @@ class MainActivity : ComponentActivity() {
         handleIntent(intent)
     }
 
+    /** A tap on one of the app's notifications: the player's opens the player, a download's its Library tab. */
     private fun handleIntent(intent: Intent?) {
-        if (intent?.getBooleanExtra(EXTRA_OPEN_DOWNLOADS, false) == true) openDownloadsRequests++
-        if (intent?.getBooleanExtra(EXTRA_OPEN_PLAYER, false) == true) openPlayerRequests++
+        val action = intent?.action ?: return
+        when {
+            action == ACTION_OPEN_PLAYER -> openPlayerRequests++
+            action.startsWith(ACTION_OPEN_DOWNLOADS) -> {
+                openDownloadsTab = intent.getStringExtra(EXTRA_DOWNLOADS_TAB)
+                    ?.let { name -> DownloadsTab.entries.firstOrNull { it.name == name } }
+                    ?: DownloadsTab.ACTIVE
+                openDownloadsRequests++
+            }
+        }
     }
 
     companion object {
-        const val EXTRA_OPEN_DOWNLOADS = "open_downloads"
-        const val EXTRA_OPEN_PLAYER = "open_player"
+        /** The player notification's tap. */
+        const val ACTION_OPEN_PLAYER = "com.kwan.multidownloader.OPEN_PLAYER"
+        /** A download notification's tap, followed by ".<tab name>" so each tab's intent is its own. */
+        const val ACTION_OPEN_DOWNLOADS = "com.kwan.multidownloader.OPEN_DOWNLOADS"
+        /** Which Library tab to open: a [DownloadsTab] name. */
+        const val EXTRA_DOWNLOADS_TAB = "downloads_tab"
     }
 }
 
 @Composable
 private fun AppRoot(
     openDownloadsRequests: Int,
+    openDownloadsTab: DownloadsTab,
     openPlayerRequests: Int,
     settingsRepository: SettingsRepository = koinInject(),
 ) {
@@ -209,10 +227,6 @@ private fun AppRoot(
     var askedForNotifications by rememberSaveable { mutableStateOf(false) }
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
-    LaunchedEffect(openDownloadsRequests) {
-        if (openDownloadsRequests > 0) navController.navigateTopLevel(LibraryRoute)
-    }
-
     // Activity-wide, so the player's ⋮ menu can clip, rename and delete from any tab.
     val downloadsViewModel: DownloadsViewModel = koinViewModel()
     val playerViewModel: PlayerViewModel = koinViewModel()
@@ -226,6 +240,14 @@ private fun AppRoot(
 
     LaunchedEffect(openPlayerRequests) {
         if (openPlayerRequests > 0) playerViewModel.expand()
+    }
+    LaunchedEffect(openDownloadsRequests) {
+        if (openDownloadsRequests > 0) {
+            // Library on the notification's tab, with the full-screen player out of the way.
+            playerViewModel.collapse()
+            downloadsViewModel.selectTab(openDownloadsTab)
+            navController.navigateTopLevel(LibraryRoute)
+        }
     }
 
     val resources = LocalResources.current

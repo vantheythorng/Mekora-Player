@@ -90,6 +90,16 @@ class DownloadsViewModel(
             if (words.isEmpty()) emptyList() else all.filter { it.matches(words) }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    private val _selectedTab = MutableStateFlow(DownloadsTab.ACTIVE)
+    /** The Library tab showing; a download notification can switch it. */
+    val selectedTab: StateFlow<DownloadsTab> = _selectedTab.asStateFlow()
+
+    /** Also clears the selection, which only ever covers one tab. */
+    fun selectTab(tab: DownloadsTab) {
+        if (_selectedTab.value != tab) clearSelection()
+        _selectedTab.value = tab
+    }
+
     /** Every download per tab, before the type filter. */
     private val unfiltered: Map<DownloadsTab, StateFlow<List<DownloadEntity>>> = DownloadsTab.entries.associateWith { tab ->
         repository.observe(tab.statuses).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
