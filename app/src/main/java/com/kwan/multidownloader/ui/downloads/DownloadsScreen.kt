@@ -1,11 +1,6 @@
 package com.kwan.multidownloader.ui.downloads
 
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.Checkbox
@@ -23,9 +18,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.size
@@ -33,16 +28,7 @@ import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Link
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -55,7 +41,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,12 +48,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
@@ -77,12 +59,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import com.kwan.multidownloader.R
 import com.kwan.multidownloader.data.db.DownloadEntity
 import com.kwan.multidownloader.domain.MediaType
 import com.kwan.multidownloader.domain.Status
 import com.kwan.multidownloader.share.ShareIntents
+import com.kwan.multidownloader.ui.components.MediaThumbnail
 import com.kwan.multidownloader.ui.components.errorText
 import com.kwan.multidownloader.ui.components.formatDate
 import com.kwan.multidownloader.ui.components.formatSize
@@ -90,12 +72,14 @@ import com.kwan.multidownloader.ui.components.topBarHeight
 import com.kwan.multidownloader.ui.components.dropUnlessResumed
 import com.kwan.multidownloader.ui.components.statusLabel
 import com.kwan.multidownloader.work.DownloadNotifications
-import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun DownloadsScreen(
+    viewModel: DownloadsViewModel,
+    onPlay: (DownloadEntity) -> Unit,
+    onAddToQueue: (List<DownloadEntity>) -> Unit,
+    onPlayNext: (List<DownloadEntity>) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: DownloadsViewModel = koinViewModel(),
 ) {
     var selected by rememberSaveable { mutableStateOf(DownloadsTab.ACTIVE) }
     val items by viewModel.tabs.getValue(selected).collectAsStateWithLifecycle()
@@ -103,35 +87,10 @@ fun DownloadsScreen(
     val typeFilter by viewModel.typeFilter.collectAsStateWithLifecycle()
     val hidesSome by viewModel.hidesSome.getValue(selected).collectAsStateWithLifecycle()
     val searchResults by viewModel.searchResults.collectAsStateWithLifecycle()
-    val rename by viewModel.rename.collectAsStateWithLifecycle()
-    val clip by viewModel.clip.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val selecting = selection.isNotEmpty()
 
     BackHandler(enabled = selecting) { viewModel.clearSelection() }
-
-    LaunchedEffect(viewModel) {
-        viewModel.clipReady.collect { ready -> context.startSafely(ShareIntents.shareClip(context, ready.file, ready.title)) }
-    }
-
-    clip?.let { state ->
-        ClipSheet(
-            state = state,
-            onDuration = viewModel::setClipDuration,
-            onRangeChange = viewModel::setClipRange,
-            onSend = viewModel::sendClip,
-            onDismiss = viewModel::dismissClip,
-        )
-    }
-
-    rename?.let { state ->
-        RenameDialog(
-            state = state,
-            onConfirm = viewModel::confirmRename,
-            onEdit = viewModel::clearRenameError,
-            onDismiss = viewModel::dismissRename,
-        )
-    }
 
     Column(modifier = modifier.fillMaxSize()) {
         // The app has no shared top bar here: search, or the selection bar while selecting.
@@ -144,9 +103,9 @@ fun DownloadsScreen(
                 // Selection is a Completed-tab mode, so results only get the row actions.
                 DownloadRow(
                     item,
-                    rowActions(item, viewModel, context),
+                    rowActions(item, viewModel, context, onAddToQueue = { onAddToQueue(listOf(it)) }, onPlayNext = { onPlayNext(listOf(it)) }),
                     selected = null,
-                    onClick = { context.play(item) }.dropUnlessResumed(),
+                    onClick = { if (item.isPlayable) onPlay(item) },
                     onLongClick = {},
                 )
                 HorizontalDivider()
@@ -161,6 +120,10 @@ fun DownloadsScreen(
                     }
                     context.startSafely(ShareIntents.shareMultiple(files))
                 }.dropUnlessResumed(),
+                onAddToQueue = {
+                    onAddToQueue(items.filter { it.id in selection })
+                    viewModel.clearSelection()
+                },
                 onDelete = viewModel::deleteSelected,
             )
         }
@@ -185,14 +148,14 @@ fun DownloadsScreen(
                     val selectable = item.status == Status.DONE && item.contentUri != null
                     DownloadRow(
                         item = item,
-                        actions = if (selecting) emptyList() else rowActions(item, viewModel, context),
+                        actions = if (selecting) emptyList() else rowActions(item, viewModel, context, onAddToQueue = { onAddToQueue(listOf(it)) }, onPlayNext = { onPlayNext(listOf(it)) }),
                         selected = if (selecting && selectable) item.id in selection else null,
                         onClick = {
                             when {
-                                !selecting -> context.play(item)
+                                !selecting -> if (item.isPlayable) onPlay(item)
                                 selectable -> viewModel.toggleSelection(item.id)
                             }
-                        }.dropUnlessResumed(),
+                        },
                         onLongClick = { if (selectable) viewModel.toggleSelection(item.id) },
                     )
                     HorizontalDivider()
@@ -204,7 +167,7 @@ fun DownloadsScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SelectionBar(count: Int, onClear: () -> Unit, onShare: () -> Unit, onDelete: () -> Unit) {
+private fun SelectionBar(count: Int, onClear: () -> Unit, onShare: () -> Unit, onAddToQueue: () -> Unit, onDelete: () -> Unit) {
     TopAppBar(
         title = { Text(pluralStringResource(R.plurals.share_selected, count, count)) },
         navigationIcon = {
@@ -213,6 +176,9 @@ private fun SelectionBar(count: Int, onClear: () -> Unit, onShare: () -> Unit, o
             }
         },
         actions = {
+            IconButton(onClick = onAddToQueue) {
+                Icon(Icons.AutoMirrored.Filled.PlaylistAdd, contentDescription = stringResource(R.string.action_add_to_queue))
+            }
             IconButton(onClick = onShare) {
                 Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.action_share))
             }
@@ -314,58 +280,6 @@ private val DownloadsTab.emptyRes: Int
         DownloadsTab.FAILED -> R.string.empty_failed
     }
 
-private data class RowAction(val icon: ImageVector, val labelRes: Int, val onClick: () -> Unit)
-
-private fun rowActions(item: DownloadEntity, viewModel: DownloadsViewModel, context: Context): List<RowAction> {
-    val shareLink = RowAction(Icons.Filled.Link, R.string.action_share_link) {
-        context.startSafely(ShareIntents.shareLink(item.sourceUrl, item.title))
-    }
-    return when (item.status) {
-        Status.PAUSED -> listOf(
-            RowAction(Icons.Filled.PlayArrow, R.string.action_resume) { viewModel.resume(item.id) },
-            RowAction(Icons.Filled.Close, R.string.action_cancel) { viewModel.cancel(item.id) },
-        )
-        Status.QUEUED, Status.FETCHING, Status.DOWNLOADING, Status.CONVERTING -> listOf(
-            RowAction(Icons.Filled.Pause, R.string.action_pause) { viewModel.pause(item.id) },
-            RowAction(Icons.Filled.Close, R.string.action_cancel) { viewModel.cancel(item.id) },
-        )
-        Status.DONE -> listOfNotNull(
-            item.contentUri?.let { uri ->
-                RowAction(Icons.Filled.Share, R.string.action_share) {
-                    context.startSafely(ShareIntents.share(uri.toUri(), item.mimeType ?: item.type.mimeType, item.title))
-                }
-            },
-            shareLink,
-            item.contentUri?.let {
-                RowAction(Icons.Filled.ContentCut, R.string.action_clip) { viewModel.startClip(item) }
-            },
-            item.contentUri?.let {
-                RowAction(Icons.Filled.Edit, R.string.action_rename) { viewModel.startRename(item.id) }
-            },
-            RowAction(Icons.Filled.Delete, R.string.action_delete) { viewModel.delete(item.id) },
-        )
-        Status.FAILED, Status.CANCELLED -> listOf(
-            RowAction(Icons.Filled.Refresh, R.string.action_retry) { viewModel.retry(item.id) },
-            shareLink,
-            RowAction(Icons.Filled.Delete, R.string.action_delete) { viewModel.delete(item.id) },
-        )
-    }
-}
-
-/** Hands a finished file to the user's own player; does nothing for other rows. */
-private fun Context.play(item: DownloadEntity) {
-    val uri = item.contentUri?.takeIf { item.status == Status.DONE } ?: return
-    startSafely(ShareIntents.open(uri.toUri(), item.mimeType ?: item.type.mimeType))
-}
-
-private fun Context.startSafely(intent: Intent) {
-    try {
-        startActivity(intent)
-    } catch (e: ActivityNotFoundException) {
-        Toast.makeText(this, R.string.no_app_to_open, Toast.LENGTH_SHORT).show()
-    }
-}
-
 /** [selected] is null outside selection mode (or for rows that can't be selected), else the checkbox state. */
 @Composable
 private fun DownloadRow(
@@ -387,7 +301,7 @@ private fun DownloadRow(
             if (selected != null) {
                 Checkbox(checked = selected, onCheckedChange = null)
             }
-            Thumbnail(item)
+            MediaThumbnail(item, Modifier.size(ThumbnailSize))
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     item.title ?: item.sourceUrl,
@@ -432,57 +346,8 @@ private fun typeLabel(type: MediaType?): String = when (type) {
 
 private val ThumbnailSize = 48.dp
 
-/**
- * The video's thumbnail, cropped square; until it loads, or if there's none or it fails, a music
- * note (MP3) or film (MP4) icon shows through instead.
- */
-@Composable
-private fun Thumbnail(item: DownloadEntity) {
-    Box(
-        modifier = Modifier
-            .size(ThumbnailSize)
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            if (item.type == MediaType.AUDIO_MP3) Icons.Filled.MusicNote else Icons.Filled.Movie,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (item.thumbnailUrl != null) {
-            AsyncImage(
-                model = item.thumbnailUrl,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.matchParentSize(),
-            )
-        }
-    }
-}
-
-/** A row's ⋮ button and its menu of [actions]; [title] names the row for screen readers. */
-@Composable
-private fun RowMenu(title: String, actions: List<RowAction>) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { open = true }) {
-            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.row_options, title))
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            actions.forEach { action ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(action.labelRes)) },
-                    leadingIcon = { Icon(action.icon, contentDescription = null) },
-                    onClick = {
-                        open = false
-                        action.onClick()
-                    },
-                )
-            }
-        }
-    }
-}
+/** Finished, with a file to play. */
+private val DownloadEntity.isPlayable: Boolean get() = status == Status.DONE && contentUri != null
 
 @Composable
 private fun ActiveProgress(item: DownloadEntity, modifier: Modifier = Modifier) {

@@ -13,8 +13,16 @@ import com.kwan.multidownloader.engine.ExtractorUpdater
 import com.kwan.multidownloader.engine.MediaInfoFetcher
 import com.kwan.multidownloader.share.ShareViewModel
 import com.kwan.multidownloader.engine.YtDlpEngine
+import com.kwan.multidownloader.playback.PlayerConnection
 import com.kwan.multidownloader.ui.downloads.DownloadsViewModel
+import com.kwan.multidownloader.ui.player.PlayerViewModel
+import com.kwan.multidownloader.data.PlaylistRepository
+import com.kwan.multidownloader.data.device.DeviceMediaRepository
+import com.kwan.multidownloader.ui.home.DownloadedTracksViewModel
+import com.kwan.multidownloader.ui.home.FolderViewModel
+import com.kwan.multidownloader.ui.home.HomeTabViewModel
 import com.kwan.multidownloader.ui.home.HomeViewModel
+import com.kwan.multidownloader.ui.home.PlaylistViewModel
 import com.kwan.multidownloader.ui.settings.SettingsViewModel
 import com.kwan.multidownloader.work.ConcurrencyGate
 import com.kwan.multidownloader.work.DownloadNotifications
@@ -24,6 +32,7 @@ import com.kwan.multidownloader.work.ExtractorUpdateWorker
 import org.koin.android.ext.koin.androidContext
 import org.koin.androidx.workmanager.dsl.workerOf
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -33,6 +42,11 @@ val appModule = module {
     viewModelOf(::DownloadsViewModel)
     viewModelOf(::ShareViewModel)
     viewModelOf(::SettingsViewModel)
+    viewModelOf(::PlayerViewModel)
+    viewModelOf(::HomeTabViewModel)
+    viewModelOf(::DownloadedTracksViewModel)
+    viewModel { params -> FolderViewModel(params.get(), get(), get()) }
+    viewModel { params -> PlaylistViewModel(params.get(), get()) }
 }
 
 val dataModule = module {
@@ -40,12 +54,16 @@ val dataModule = module {
         Room.databaseBuilder(androidContext(), AppDatabase::class.java, AppDatabase.NAME).build()
     }
     single { get<AppDatabase>().downloadDao() }
+    single { get<AppDatabase>().playlistDao() }
     singleOf(::SettingsRepository)
     singleOf(::MediaStoreSaver)
     singleOf(::DownloadPaths)
     singleOf(::CookieStore)
     singleOf(::DownloadRepository)
     singleOf(::AudioClipper)
+    singleOf(::PlayerConnection)
+    singleOf(::DeviceMediaRepository)
+    singleOf(::PlaylistRepository)
 }
 
 val engineModule = module {

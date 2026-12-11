@@ -1,12 +1,374 @@
 package com.kwan.multidownloader.ui.home
 
+import android.content.Intent
+import android.provider.Settings
+import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
+import androidx.compose.material.icons.automirrored.filled.QueueMusic
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.LibraryMusic
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
+import androidx.core.net.toUri
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kwan.multidownloader.R
+import com.kwan.multidownloader.data.db.DownloadEntity
+import com.kwan.multidownloader.data.db.PlaylistSummary
+import com.kwan.multidownloader.data.device.DeviceFolder
+import com.kwan.multidownloader.playback.PlayableMedia
+import com.kwan.multidownloader.playback.toPlayable
+import com.kwan.multidownloader.ui.components.Artwork
+import com.kwan.multidownloader.ui.components.AudioArt
+import com.kwan.multidownloader.ui.components.MediaThumbnail
+import com.kwan.multidownloader.ui.components.dropUnlessResumed
+import com.kwan.multidownloader.ui.player.PlaylistNameDialog
+import org.koin.androidx.compose.koinViewModel
 
-/** The Home tab: blank for now, a placeholder for what comes next. */
+/**
+ * The Home tab: a row of recent downloads (See all opens Library), then the phone's folders that
+ * hold audio. Listing the phone's audio needs a permission, asked for here with a card.
+ */
 @Composable
-fun HomeTab(modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxSize())
+fun HomeTab(
+    onPlay: (items: List<PlayableMedia>, startIndex: Int) -> Unit,
+    onPlayNext: (List<PlayableMedia>) -> Unit,
+    onAddToQueue: (List<PlayableMedia>) -> Unit,
+    onOpenFolder: (DeviceFolder) -> Unit,
+    onSeeAllDownloads: () -> Unit,
+    onOpenPlaylist: (id: Long) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: HomeTabViewModel = koinViewModel(),
+) {
+    val allowed by viewModel.allowed.collectAsStateWithLifecycle()
+    val recent by viewModel.recent.collectAsStateWithLifecycle()
+    val folders by viewModel.folders.collectAsStateWithLifecycle()
+    val playlists by viewModel.playlists.collectAsStateWithLifecycle()
+    var naming by rememberSaveable { mutableStateOf(false) }
+
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refreshPermission()
+        onPauseOrDispose {}
+    }
+
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 150.dp),
+        contentPadding = PaddingValues(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier.fillMaxSize(),
+    ) {
+        if (!allowed) {
+            fullWidth { PermissionCard(permission = viewModel.permission, onResult = viewModel::refreshPermission) }
+        }
+
+        if (recent.isNotEmpty()) {
+            fullWidth {
+                SectionHeader(stringResource(R.string.home_recent)) {
+                    TextButton(onClick = onSeeAllDownloads.dropUnlessResumed()) { Text(stringResource(R.string.home_see_all)) }
+                }
+            }
+            fullWidth {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(recent, key = { it.id }) { item ->
+                        val media = item.toPlayable()
+                        RecentCard(
+                            item,
+                            onClick = { media?.let { onPlay(listOf(it), 0) } },
+                            onPlayNext = { media?.let { onPlayNext(listOf(it)) } },
+                            onAddToQueue = { media?.let { onAddToQueue(listOf(it)) } },
+                        )
+                    }
+                }
+            }
+        }
+
+        if (playlists.isNotEmpty()) {
+            fullWidth { SectionHeader(stringResource(R.string.home_playlists)) }
+            fullWidth {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(playlists, key = { it.id }) { playlist ->
+                        PlaylistCard(playlist, onClick = { onOpenPlaylist(playlist.id) }.dropUnlessResumed())
+                    }
+                    item(key = "new") { NewPlaylistCard(onClick = { naming = true }) }
+                }
+            }
+        }
+
+        if (allowed) {
+            fullWidth { SectionHeader(stringResource(R.string.home_folders)) }
+            when {
+                folders == null -> fullWidth {
+                    Box(modifier = Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                }
+                folders.orEmpty().isEmpty() -> fullWidth {
+                    Text(
+                        stringResource(R.string.home_no_music),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(vertical = 8.dp),
+                    )
+                }
+                else -> items(folders.orEmpty(), key = { it.bucketId }) { folder ->
+                    FolderCard(folder, onClick = { onOpenFolder(folder) }.dropUnlessResumed())
+                }
+            }
+        }
+    }
+
+    if (naming) {
+        PlaylistNameDialog(
+            title = stringResource(R.string.playlist_new),
+            confirmLabel = stringResource(R.string.playlist_create),
+            onConfirm = { name ->
+                naming = false
+                viewModel.createPlaylist(name, onOpenPlaylist)
+            },
+            onDismiss = { naming = false },
+        )
+    }
+}
+
+@Composable
+private fun PlaylistCard(playlist: PlaylistSummary, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier.width(RecentCardWidth).clickable(onClick = onClick),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (playlist.isFavorites) {
+            Box(
+                modifier = Modifier
+                    .size(RecentCardWidth)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(48.dp))
+            }
+        } else {
+            Artwork(
+                model = playlist.coverArtworkUri ?: playlist.coverUri?.let(::AudioArt),
+                fallback = Icons.AutoMirrored.Filled.QueueMusic,
+                modifier = Modifier.size(RecentCardWidth),
+                cornerRadius = 12.dp,
+                iconSize = 48.dp,
+            )
+        }
+        Text(
+            if (playlist.isFavorites) stringResource(R.string.playlist_favorites) else playlist.name,
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            pluralStringResource(R.plurals.playlist_songs, playlist.songCount, playlist.songCount),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun NewPlaylistCard(onClick: () -> Unit) {
+    Column(
+        modifier = Modifier.width(RecentCardWidth).clickable(onClick = onClick),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(RecentCardWidth)
+                .clip(RoundedCornerShape(12.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp))
+        }
+        Text(stringResource(R.string.playlist_new), style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+    }
+}
+
+private fun LazyGridScope.fullWidth(content: @Composable () -> Unit) {
+    item(span = { GridItemSpan(maxLineSpan) }) { content() }
+}
+
+@Composable
+private fun SectionHeader(title: String, action: @Composable () -> Unit = {}) {
+    Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        action()
+    }
+}
+
+/**
+ * Asks to read the phone's audio. Once Android stops showing the request (denied twice), the
+ * button opens the app's settings page instead.
+ */
+@Composable
+private fun PermissionCard(permission: String, onResult: () -> Unit) {
+    val context = LocalContext.current
+    val activity = LocalActivity.current
+    var deniedForGood by rememberSaveable { mutableStateOf(false) }
+    val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        onResult()
+        if (!granted && activity != null && !ActivityCompat.shouldShowRequestPermissionRationale(activity, permission)) {
+            deniedForGood = true
+        }
+    }
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.LibraryMusic, contentDescription = null)
+                Text(stringResource(R.string.home_permission_title), style = MaterialTheme.typography.titleSmall)
+            }
+            Text(stringResource(R.string.home_permission_text), style = MaterialTheme.typography.bodyMedium)
+            FilledTonalButton(
+                onClick = {
+                    if (deniedForGood) {
+                        context.startActivity(
+                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri())
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                        )
+                    } else {
+                        request.launch(permission)
+                    }
+                },
+                modifier = Modifier.align(Alignment.End),
+            ) {
+                Text(stringResource(if (deniedForGood) R.string.home_permission_settings else R.string.home_permission_allow))
+            }
+        }
+    }
+}
+
+/** Tap to play; hold for a menu with Play next and Add to queue, shown under the cover. */
+@Composable
+private fun RecentCard(item: DownloadEntity, onClick: () -> Unit, onPlayNext: () -> Unit, onAddToQueue: () -> Unit) {
+    var menuOpen by remember { mutableStateOf(false) }
+    val haptics = LocalHapticFeedback.current
+    Column(
+        modifier = Modifier
+            .width(RecentCardWidth)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClickLabel = stringResource(R.string.home_more_actions),
+                onLongClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    menuOpen = true
+                },
+            ),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Box {
+            MediaThumbnail(item, Modifier.size(RecentCardWidth), cornerRadius = 12.dp, iconSize = 40.dp)
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.queue_play_next)) },
+                    leadingIcon = { Icon(Icons.Filled.PlayArrow, contentDescription = null) },
+                    onClick = {
+                        menuOpen = false
+                        onPlayNext()
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_add_to_queue)) },
+                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, contentDescription = null) },
+                    onClick = {
+                        menuOpen = false
+                        onAddToQueue()
+                    },
+                )
+            }
+        }
+        Text(
+            item.title ?: item.sourceUrl,
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            item.type.extension.uppercase(),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+private val RecentCardWidth = 140.dp
+
+@Composable
+private fun FolderCard(folder: DeviceFolder, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Artwork(
+            model = AudioArt(folder.cover.uri),
+            fallback = Icons.Filled.Folder,
+            modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+            cornerRadius = 12.dp,
+            iconSize = 48.dp,
+        )
+        Text(folder.name, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(
+            pluralStringResource(R.plurals.home_tracks, folder.trackCount, folder.trackCount),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }

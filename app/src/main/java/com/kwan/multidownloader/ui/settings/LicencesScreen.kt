@@ -40,6 +40,7 @@ private val components = listOf(
     Component("Kotlin, kotlinx.coroutines & kotlinx.serialization", "Apache-2.0", R.string.licence_use_kotlin, "https://kotlinlang.org"),
     Component("Koin", "Apache-2.0", R.string.licence_use_koin, "https://insert-koin.io"),
     Component("Coil", "Apache-2.0", R.string.licence_use_coil, "https://github.com/coil-kt/coil"),
+    Component("Reorderable", "Apache-2.0", R.string.licence_use_reorderable, "https://github.com/Calvin-LL/Reorderable"),
     Component("OkHttp & Okio", "Apache-2.0", R.string.licence_use_okhttp, "https://square.github.io/okhttp/"),
     Component("Jackson", "Apache-2.0", R.string.licence_use_jackson, "https://github.com/FasterXML/jackson"),
     Component("Apache Commons IO & Compress", "Apache-2.0", R.string.licence_use_commons, "https://commons.apache.org"),

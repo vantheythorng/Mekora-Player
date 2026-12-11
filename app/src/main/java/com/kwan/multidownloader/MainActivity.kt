@@ -11,7 +11,13 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
@@ -35,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -45,6 +52,8 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
+import androidx.navigation.toRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -56,9 +65,21 @@ import com.kwan.multidownloader.ui.components.CompactNavigationBarItem
 import com.kwan.multidownloader.ui.components.FirstRunNotice
 import com.kwan.multidownloader.ui.components.LocalCompactBars
 import com.kwan.multidownloader.ui.components.dropUnlessResumed
+import com.kwan.multidownloader.playback.PlayableMedia
+import com.kwan.multidownloader.playback.toPlayable
+import com.kwan.multidownloader.ui.downloads.DownloadDialogs
 import com.kwan.multidownloader.ui.downloads.DownloadsScreen
+import com.kwan.multidownloader.ui.downloads.DownloadsViewModel
+import com.kwan.multidownloader.ui.downloads.mediaActions
+import com.kwan.multidownloader.ui.downloads.rowActions
+import com.kwan.multidownloader.ui.player.FullScreenPlayer
+import com.kwan.multidownloader.ui.player.MiniPlayer
+import com.kwan.multidownloader.ui.player.PlayerViewModel
 import com.kwan.multidownloader.ui.home.HomeScreen
+import com.kwan.multidownloader.ui.home.DownloadedTracksScreen
+import com.kwan.multidownloader.ui.home.FolderScreen
 import com.kwan.multidownloader.ui.home.HomeTab
+import com.kwan.multidownloader.ui.home.PlaylistScreen
 import com.kwan.multidownloader.ui.settings.LicencesScreen
 import com.kwan.multidownloader.ui.settings.SettingsScreen
 import com.kwan.multidownloader.ui.theme.AppTheme
@@ -66,10 +87,27 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.koin.android.ext.android.inject
+import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+
+/** The Home tab's own back stack: Home, and the phone folders opened from it. */
+@Serializable
+object HomeGraph
 
 @Serializable
 object HomeRoute
+
+/** A phone folder of audio, opened from Home; [name] is the top bar's title. */
+@Serializable
+data class FolderRoute(val bucketId: Long, val name: String)
+
+/** Every finished download as a track list, opened from Home's See all. */
+@Serializable
+object DownloadedTracksRoute
+
+/** A playlist, opened from Home. It draws its own top bar, since its name can change there. */
+@Serializable
+data class PlaylistRoute(val id: Long)
 
 /** Paste a link and download it. */
 @Serializable
@@ -89,7 +127,7 @@ object LicencesRoute
 private data class TopLevelRoute(val route: Any, val labelRes: Int, val icon: ImageVector, val titleRes: Int = labelRes)
 
 private val topLevelRoutes = listOf(
-    TopLevelRoute(HomeRoute, R.string.nav_home, Icons.Filled.Home, titleRes = R.string.app_name),
+    TopLevelRoute(HomeGraph, R.string.nav_home, Icons.Filled.Home, titleRes = R.string.app_name),
     TopLevelRoute(DownloadRoute, R.string.nav_download, Icons.Filled.Download),
     TopLevelRoute(LibraryRoute, R.string.nav_library, Icons.Filled.VideoLibrary),
     TopLevelRoute(SettingsRoute, R.string.nav_settings, Icons.Filled.Settings),
@@ -98,6 +136,9 @@ private val topLevelRoutes = listOf(
 class MainActivity : ComponentActivity() {
     /** Bumped whenever a notification asks to open the Downloads tab. */
     private var openDownloadsRequests by mutableIntStateOf(0)
+
+    /** Bumped whenever the player's notification asks to open the full-screen player. */
+    private var openPlayerRequests by mutableIntStateOf(0)
 
     private val settingsRepository: SettingsRepository by inject()
 
@@ -116,7 +157,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handleIntent(intent)
         setContent {
             AppTheme {
-                AppRoot(openDownloadsRequests = openDownloadsRequests)
+                AppRoot(openDownloadsRequests = openDownloadsRequests, openPlayerRequests = openPlayerRequests)
             }
         }
     }
@@ -128,15 +169,21 @@ class MainActivity : ComponentActivity() {
 
     private fun handleIntent(intent: Intent?) {
         if (intent?.getBooleanExtra(EXTRA_OPEN_DOWNLOADS, false) == true) openDownloadsRequests++
+        if (intent?.getBooleanExtra(EXTRA_OPEN_PLAYER, false) == true) openPlayerRequests++
     }
 
     companion object {
         const val EXTRA_OPEN_DOWNLOADS = "open_downloads"
+        const val EXTRA_OPEN_PLAYER = "open_player"
     }
 }
 
 @Composable
-private fun AppRoot(openDownloadsRequests: Int, settingsRepository: SettingsRepository = koinInject()) {
+private fun AppRoot(
+    openDownloadsRequests: Int,
+    openPlayerRequests: Int,
+    settingsRepository: SettingsRepository = koinInject(),
+) {
     val navController = rememberNavController()
     val settings by settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
     val compact = settings?.compactBars ?: Settings().compactBars
@@ -144,9 +191,20 @@ private fun AppRoot(openDownloadsRequests: Int, settingsRepository: SettingsRepo
     val destination = backStackEntry?.destination
     val onLicences = destination?.hasRoute(LicencesRoute::class) == true
     val onLibrary = destination?.hasRoute(LibraryRoute::class) == true
+    val onPlaylist = destination?.hasRoute(PlaylistRoute::class) == true
     val current = topLevelRoutes.firstOrNull { item -> destination?.hierarchy?.any { it.hasRoute(item.route::class) } == true }
         ?: topLevelRoutes.first()
-    val title = stringResource(if (onLicences) R.string.licences_title else current.titleRes)
+    val folder = backStackEntry?.takeIf { destination?.hasRoute(FolderRoute::class) == true }?.toRoute<FolderRoute>()
+    // Screens opened from a tab get a back arrow: Licences (from Settings) and a folder (from Home).
+    val onDownloadedTracks = destination?.hasRoute(DownloadedTracksRoute::class) == true
+    val nested = onLicences || folder != null || onDownloadedTracks
+    val title = folder?.name ?: stringResource(
+        when {
+            onLicences -> R.string.licences_title
+            onDownloadedTracks -> R.string.home_all_downloads
+            else -> current.titleRes
+        },
+    )
     val context = LocalContext.current
     var askedForNotifications by rememberSaveable { mutableStateOf(false) }
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -155,6 +213,35 @@ private fun AppRoot(openDownloadsRequests: Int, settingsRepository: SettingsRepo
         if (openDownloadsRequests > 0) navController.navigateTopLevel(LibraryRoute)
     }
 
+    // Activity-wide, so the player's ⋮ menu can clip, rename and delete from any tab.
+    val downloadsViewModel: DownloadsViewModel = koinViewModel()
+    val playerViewModel: PlayerViewModel = koinViewModel()
+    val nowPlaying by playerViewModel.nowPlaying.collectAsStateWithLifecycle()
+    val playerExpanded by playerViewModel.expanded.collectAsStateWithLifecycle()
+    val player by playerViewModel.player.collectAsStateWithLifecycle()
+    val isFavorite by playerViewModel.isFavorite.collectAsStateWithLifecycle()
+    val sleepTimer by playerViewModel.sleepTimer.collectAsStateWithLifecycle()
+    val userPlaylists by playerViewModel.userPlaylists.collectAsStateWithLifecycle()
+    val playlistsWithCurrent by playerViewModel.playlistsWithCurrent.collectAsStateWithLifecycle()
+
+    LaunchedEffect(openPlayerRequests) {
+        if (openPlayerRequests > 0) playerViewModel.expand()
+    }
+
+    val resources = LocalResources.current
+    val playNext: (List<PlayableMedia>) -> Unit = { items ->
+        playerViewModel.playNext(items)
+        Toast.makeText(context, R.string.queue_play_next_done, Toast.LENGTH_SHORT).show()
+    }
+    val addToQueue: (List<PlayableMedia>) -> Unit = { items ->
+        val added = playerViewModel.addToQueue(items)
+        val message = if (added > 0) resources.getQuantityString(R.plurals.queue_added, added, added)
+        else resources.getString(R.string.queue_already)
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+    }
+
+    DownloadDialogs(downloadsViewModel)
+
     // First launch: personal-use / copyright notice before anything else (settings loaded, not yet accepted).
     if (settings?.noticeAccepted == false) {
         val scope = rememberCoroutineScope()
@@ -162,24 +249,78 @@ private fun AppRoot(openDownloadsRequests: Int, settingsRepository: SettingsRepo
     }
 
     CompositionLocalProvider(LocalCompactBars provides compact) {
+    Box(modifier = Modifier.fillMaxSize()) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         // Downloads draws its own top bar, with search.
         topBar = {
             // The bar is outside the NavHost, so guard back with the screen's own entry, not the activity.
             val popBack: () -> Unit = { navController.popBackStack() }
-            val onBack = if (onLicences && backStackEntry != null) popBack.dropUnlessResumed(backStackEntry) else null
-            if (!onLibrary) AppTopBar(title = title, onBack = onBack)
+            val onBack = if (nested && backStackEntry != null) popBack.dropUnlessResumed(backStackEntry) else null
+            if (!onLibrary && !onPlaylist) AppTopBar(title = title, onBack = onBack)
         },
-        bottomBar = { if (!onLicences) BottomBar(navController) },
+        bottomBar = {
+            Column {
+                val playing = nowPlaying
+                if (playing != null && !playerExpanded) {
+                    MiniPlayer(
+                        nowPlaying = playing,
+                        position = playerViewModel::position,
+                        onExpand = playerViewModel::expand,
+                        onPlayPause = playerViewModel::togglePlayPause,
+                        onClose = playerViewModel::close,
+                        // Licences has no tab bar to sit on.
+                        modifier = if (onLicences) Modifier.navigationBarsPadding() else Modifier,
+                    )
+                }
+                if (!onLicences) BottomBar(navController)
+            }
+        },
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = DownloadRoute,
+            startDestination = HomeGraph,
             modifier = Modifier.padding(innerPadding),
         ) {
-            composable<HomeRoute> {
-                HomeTab()
+            navigation<HomeGraph>(startDestination = HomeRoute) {
+                composable<HomeRoute> {
+                    HomeTab(
+                        onPlay = playerViewModel::play,
+                        onPlayNext = playNext,
+                        onAddToQueue = addToQueue,
+                        onOpenFolder = { navController.navigate(FolderRoute(it.bucketId, it.name)) },
+                        onSeeAllDownloads = { navController.navigate(DownloadedTracksRoute) },
+                        onOpenPlaylist = { navController.navigate(PlaylistRoute(it)) },
+                    )
+                }
+                composable<FolderRoute> { entry ->
+                    FolderScreen(
+                        bucketId = entry.toRoute<FolderRoute>().bucketId,
+                        onPlay = playerViewModel::play,
+                        onAddToQueue = addToQueue,
+                        onPlayNext = playNext,
+                        onEmpty = { navController.popBackStack() },
+                    )
+                }
+                composable<DownloadedTracksRoute> {
+                    DownloadedTracksScreen(
+                        downloadsViewModel = downloadsViewModel,
+                        onPlay = playerViewModel::play,
+                        onAddToQueue = addToQueue,
+                        onPlayNext = playNext,
+                    )
+                }
+                composable<PlaylistRoute> { entry ->
+                    val popBack: () -> Unit = { navController.popBackStack() }
+                    PlaylistScreen(
+                        playlistId = entry.toRoute<PlaylistRoute>().id,
+                        onBack = popBack.dropUnlessResumed(entry),
+                        onGone = popBack.dropUnlessResumed(entry),
+                        onPlay = playerViewModel::play,
+                        onAddToQueue = addToQueue,
+                        onPlayNext = playNext,
+                    )
+                }
             }
             composable<DownloadRoute> {
                 HomeScreen(onEnqueued = {
@@ -196,7 +337,12 @@ private fun AppRoot(openDownloadsRequests: Int, settingsRepository: SettingsRepo
                 })
             }
             composable<LibraryRoute> {
-                DownloadsScreen()
+                DownloadsScreen(
+                    viewModel = downloadsViewModel,
+                    onPlay = { item -> playerViewModel.play(listOfNotNull(item.toPlayable())) },
+                    onAddToQueue = { items -> addToQueue(items.mapNotNull { it.toPlayable() }) },
+                    onPlayNext = { items -> playNext(items.mapNotNull { it.toPlayable() }) },
+                )
             }
             composable<SettingsRoute> {
                 SettingsScreen(onOpenLicences = { navController.navigate(LicencesRoute) })
@@ -205,6 +351,42 @@ private fun AppRoot(openDownloadsRequests: Int, settingsRepository: SettingsRepo
                 LicencesScreen()
             }
         }
+    }
+
+    AnimatedVisibility(
+        visible = playerExpanded && nowPlaying != null,
+        enter = slideInVertically { it },
+        exit = slideOutVertically { it },
+    ) {
+        val playing = nowPlaying ?: return@AnimatedVisibility
+        FullScreenPlayer(
+            nowPlaying = playing,
+            player = player,
+            position = playerViewModel::position,
+            actions = playing.download?.let { rowActions(it, downloadsViewModel, context, inPlayer = true) }
+                ?: mediaActions(playing.media, context, inPlayer = true),
+            onCollapse = playerViewModel::collapse,
+            onPlayPause = playerViewModel::togglePlayPause,
+            onSeek = playerViewModel::seekTo,
+            onVideoEnabled = playerViewModel::setVideoEnabled,
+            onNext = playerViewModel::next,
+            onPrevious = playerViewModel::previous,
+            onPlayQueueItem = playerViewModel::playQueueItem,
+            onRemoveFromQueue = playerViewModel::removeFromQueue,
+            onMoveInQueue = playerViewModel::moveInQueue,
+            isFavorite = isFavorite,
+            onToggleFavorite = { playerViewModel.toggleFavorite(playing.media, isFavorite) },
+            playlists = userPlaylists,
+            playlistsWithCurrent = playlistsWithCurrent,
+            onTogglePlaylist = { playerViewModel.togglePlaylist(it.id, playing.media, it.id in playlistsWithCurrent) },
+            onCreatePlaylist = { playerViewModel.createPlaylistWith(it, playing.media) },
+            sleepTimer = sleepTimer,
+            onPlayMode = playerViewModel::setPlayMode,
+            onSleepIn = playerViewModel::sleepIn,
+            onSleepAtEndOfTrack = playerViewModel::sleepAtEndOfTrack,
+            onCancelSleepTimer = playerViewModel::cancelSleepTimer,
+        )
+    }
     }
     }
 }

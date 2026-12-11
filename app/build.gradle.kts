@@ -126,6 +126,11 @@ dependencies {
     // Clip audio: Transformer cuts and re-encodes to AAC; ExoPlayer previews the range.
     implementation(libs.androidx.media3.transformer)
     implementation(libs.androidx.media3.exoplayer)
+    // In-app player: a MediaSessionService for background playback, and the video surface.
+    implementation(libs.androidx.media3.session)
+    implementation(libs.androidx.media3.ui.compose)
+    // Drag to reorder the player's Up next list and playlists.
+    implementation(libs.reorderable)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(platform(libs.androidx.compose.bom))

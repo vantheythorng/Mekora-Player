@@ -3,11 +3,13 @@ package com.kwan.multidownloader.data
 import androidx.core.net.toUri
 import com.kwan.multidownloader.data.db.DownloadDao
 import com.kwan.multidownloader.data.db.DownloadEntity
+import com.kwan.multidownloader.data.db.PlaylistDao
 import com.kwan.multidownloader.domain.FileNames
 import com.kwan.multidownloader.domain.MediaInfo
 import com.kwan.multidownloader.domain.MediaType
 import com.kwan.multidownloader.domain.ParsedLink
 import com.kwan.multidownloader.domain.Status
+import com.kwan.multidownloader.playback.PlayableMedia
 import com.kwan.multidownloader.work.DownloadNotifications
 import com.kwan.multidownloader.work.DownloadScheduler
 import kotlinx.coroutines.flow.Flow
@@ -20,6 +22,7 @@ class DownloadRepository(
     private val saver: MediaStoreSaver,
     private val paths: DownloadPaths,
     private val notifications: DownloadNotifications,
+    private val playlists: PlaylistDao,
 ) {
     fun observeAll(): Flow<List<DownloadEntity>> = dao.observeAll()
 
@@ -120,6 +123,8 @@ class DownloadRepository(
         if (deleteFile) entity.contentUri?.let { saver.delete(it.toUri()) }
         paths.deleteTemp(id)
         notifications.cancelResult(id)
+        // Playlists keep only what's in the app; the song leaves every one of them.
+        playlists.removeFromAll(PlayableMedia.downloadMediaId(id))
         dao.delete(id)
     }
 }

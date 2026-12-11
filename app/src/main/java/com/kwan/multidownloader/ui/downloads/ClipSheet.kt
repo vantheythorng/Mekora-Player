@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
@@ -72,7 +73,8 @@ fun ClipSheet(
     var playing by remember { mutableStateOf(false) }
     var positionMs by remember { mutableLongStateOf(0L) }
     val player = remember {
-        ExoPlayer.Builder(context).build().apply {
+        // Takes audio focus, so the in-app player pauses while the preview plays.
+        ExoPlayer.Builder(context).setAudioAttributes(AudioAttributes.DEFAULT, /* handleAudioFocus = */ true).build().apply {
             // Audio only, so an MP4's picture is never decoded.
             trackSelectionParameters = trackSelectionParameters.buildUpon()
                 .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true)
