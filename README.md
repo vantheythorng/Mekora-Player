@@ -1,24 +1,72 @@
 # Mekora Player
 
-An Android app that downloads audio (MP3) and video (MP4) from YouTube, YouTube Music, Facebook, TikTok, X, Instagram and Pinterest, entirely on your phone. It embeds [yt-dlp](https://github.com/yt-dlp/yt-dlp), Python and FFmpeg through [youtubedl-android](https://github.com/yausername/youtubedl-android); there is no server.
+An Android app that downloads audio (MP3) and video (MP4) from YouTube, YouTube Music, Facebook, TikTok, X, Instagram and Pinterest, entirely on your phone, and plays them in its own player alongside the music already on your phone. It embeds [yt-dlp](https://github.com/yt-dlp/yt-dlp), Python and FFmpeg through [youtubedl-android](https://github.com/yausername/youtubedl-android); there is no server.
 
-Share a link from any app, pick MP3 or video, and the file lands in your Music or Movies folder.
+Share a link from any app, pick MP3 or video, and the file lands in your Music or Movies folder, ready to play, queue or add to a playlist.
 
 > For personal use. Only download what you have the right to, and respect copyright and each platform's terms.
 
 ## Features
 
-- **Download** MP3 (128/192/320 kbps, with cover art and title/artist tags) or MP4 (Best, 1080p, 720p, 480p, 360p).
-- **Share to download**: pick Mekora Player in any app's share sheet, or use the **Download MP3** / **Download Video** share shortcuts. Optional "Always download as…" skips the format sheet.
-- **Background downloads** with progress notifications, pause/resume, retry, and a limit of 1–3 at once. Optional Wi-Fi only.
+### Download
+
+- **Sites**: YouTube, YouTube Music, Facebook, TikTok, X, Instagram and Pinterest (links below). Other sites are tried too, flagged as "may fail".
+- **MP3** at 128, 192 or 320 kbps, with cover art and title/artist tags (each can be turned off), or **MP4** at Best, 1080p, 720p, 480p or 360p.
+- **See before you download**: the video's details and an estimated file size.
+- **Share to download**: pick Mekora Player in any app's share sheet, or use the **Download MP3** / **Download Video** share shortcuts. Optional "Always download as MP3/video" skips the format sheet.
 - **Copied links**: tap the link field and a supported link you copied is suggested under it, one tap to fetch. Can be turned off.
-- **Downloads tab**: search by title or uploader, filter by All / MP3 / MP4, thumbnails with date, size and file type, and tap a finished download to play it.
-- **Rename** finished downloads in place (same folder, no extra permission).
-- **Clip audio**: pick a range of a finished download, preview it, and send it as an `.m4a` clip without saving it to your storage.
-- **Share files** you downloaded (one or several at once), or **share the original link**.
-- **Keeps working when sites change**: yt-dlp updates itself in the app (daily check, plus an automatic update and retry when a site breaks).
-- Light/dark theme, colours from the app icon or your wallpaper, compact bars.
+- **Site logos**: tap one to open that site's app, or its Play Store page when it isn't installed.
+- **Background downloads**: pause, resume, cancel and retry; 1–3 at once; optional Wi-Fi only; optional "faster downloads" with several connections per file.
+- **Notifications**: progress (with Cancel), finished (with Open and Share), failed (with Retry). Tapping one opens the player or the matching Library tab.
+- **Login cookies**: import a `cookies.txt` for private or login-only posts. Cookies stay on the phone.
+- **Keeps working when sites change**: yt-dlp updates itself in the app (daily check, plus an automatic update and retry when a site breaks), or update it by hand.
+
+### Save
+
+- **Save to** the Music and Movies folders, or the Download folder, inside `MekoraPlayer`.
+- **File names** from the title (shortened to 50 characters) or the site's video ID.
+- Files are in your normal storage, so other music and gallery apps see them too.
+
+### Library
+
+- **Active / Completed / Failed** tabs, search by title or uploader, filter by All / MP3 / MP4, thumbnails with date, size and file type.
+- **Rename** in place (same folder, no extra permission), **delete**, **share** files or their **original link**, **open with** another app.
+- **Hold to select several** to share, add to the queue or delete at once.
+
+### Audio clips
+
+- Pick a range of a finished download and preview it, with the clip's start, end and play time.
+- **Send** it as an `.m4a` (not kept), or **Save** it to `Music/MekoraPlayer/Clips`.
+
+### Player
+
+- **Mini player** above the tabs and a **full-screen player** with cover art and a seek bar.
+- **Background playback** with notification and lock-screen controls.
+- **MP4s play as audio**, with a Video / Audio switch in the full-screen player.
+- **Up next**: Play next and Add to queue from any track's menu; drag to reorder, remove, next and previous.
+- **Play mode** chip: Play, Repeat all, Repeat one, Shuffle.
+- **Sleep timer**: 15, 30, 45 or 60 minutes, or at the end of the current track.
+- **Favorite** and **Add to playlist** chips.
+
+### Home
+
+- **Recent downloads**: hold one for Play next or Add to queue. **See all** lists every download as a track list.
+- **Playlists**: Favorites, your own playlists and a "+ New playlist" card.
+- **Your phone's music folders** (MP3, M4A, AAC, FLAC, OGG, WAV) with their cover art, and saved Clips first. The app plays them but never changes them.
+
+### Playlists
+
+- Create, rename and delete (Favorites can't be renamed or deleted).
+- Play all or from any song, remove songs, drag to reorder, Play next and Add to queue.
+- Downloads and phone files can share a playlist; songs that can't be found show as "Not on this phone".
+
+### Look and privacy
+
+- Light, dark or system theme, colours from the app icon or your wallpaper, compact bars.
 - **Private**: no account, no ads, no tracking. The app only talks to the sites you download from and to GitHub to update yt-dlp.
+- Open source (GPL-3.0), with a licences screen and a link to the source code in the app.
+
+### Supported links
 
 | Site | Links it recognises |
 |---|---|
@@ -77,20 +125,22 @@ adb uninstall com.kwan.multidownloader.test
 
 ## How it works
 
-A shared or pasted link becomes a Room row plus a WorkManager job. The worker is the only part that runs yt-dlp; the finished file is copied into MediaStore so other apps can open and share it.
+A shared or pasted link becomes a Room row plus a WorkManager job. The worker is the only part that runs yt-dlp; the finished file is copied into MediaStore so other apps can open and share it. Playback goes through a Media3 `MediaSessionService`, which the app drives through one `MediaController`; downloads and phone files are both `PlayableMedia` to it.
 
 ```
 app/src/main/java/com/kwan/multidownloader/
-├── ui/       Compose screens: Home, Downloads, Settings, licences, format sheet
-├── share/    Share receiver, share intents, sharing shortcuts
+├── ui/       Compose screens: Home (recent, playlists, phone folders), Download, Library, player, Settings
+├── playback/ PlaybackService (Media3 session, background playback), PlayerConnection, PlayableMedia
+├── share/    Share receiver, share intents, sharing shortcuts, opening the sites' apps
 ├── domain/   Link parsing (UrlParser), models, size estimates
 ├── engine/   DownloadEngine + YtDlpEngine, yt-dlp options, error mapping, yt-dlp updates
-├── data/     Room database, DataStore settings, cookies, MediaStore saving, audio clips
+├── data/     Room database (downloads, playlists), DataStore settings, cookies, MediaStore saving,
+│             audio clips, the phone's music (device/)
 ├── work/     DownloadWorker, scheduling, notifications
 └── di/       Koin modules
 ```
 
-Built with Jetpack Compose and Material 3, Koin, Room, DataStore, WorkManager, Media3 (ExoPlayer and Transformer, for clip preview and export), Coil and kotlinx.serialization.
+Built with Jetpack Compose and Material 3, Koin, Room, DataStore, WorkManager, Media3 (ExoPlayer and session for the player, Transformer for clips), Coil, Reorderable and kotlinx.serialization.
 
 ### 16 KB page-size devices
 
@@ -113,7 +163,7 @@ It builds on these open-source projects, also listed in the app under **Settings
 | Python | PSF License |
 | aria2 | GPL-2.0 |
 | QuickJS | MIT |
-| AndroidX, Kotlin, Koin, Coil, OkHttp, Jackson, Apache Commons | Apache-2.0 |
+| AndroidX, Kotlin, Koin, Coil, OkHttp, Jackson, Apache Commons, Reorderable | Apache-2.0 |
 | Simple Icons (platform logos) | CC0-1.0 |
 
 The platform logos are trademarks of their owners and are shown only to label which site a link is from; Mekora Player isn't affiliated with or endorsed by any of them.
