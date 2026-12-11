@@ -1,4 +1,4 @@
-# Multi-Downloader
+# Mekora Player
 
 An Android app that downloads audio (MP3) and video (MP4) from YouTube, YouTube Music, Facebook, TikTok, X, Instagram and Pinterest, entirely on your phone. It embeds [yt-dlp](https://github.com/yt-dlp/yt-dlp), Python and FFmpeg through [youtubedl-android](https://github.com/yausername/youtubedl-android); there is no server.
 
@@ -9,7 +9,7 @@ Share a link from any app, pick MP3 or video, and the file lands in your Music o
 ## Features
 
 - **Download** MP3 (128/192/320 kbps, with cover art and title/artist tags) or MP4 (Best, 1080p, 720p, 480p, 360p).
-- **Share to download**: pick Multi-Downloader in any app's share sheet, or use the **Download MP3** / **Download Video** share shortcuts. Optional "Always download as…" skips the format sheet.
+- **Share to download**: pick Mekora Player in any app's share sheet, or use the **Download MP3** / **Download Video** share shortcuts. Optional "Always download as…" skips the format sheet.
 - **Background downloads** with progress notifications, pause/resume, retry, and a limit of 1–3 at once. Optional Wi-Fi only.
 - **Copied links**: tap the link field and a supported link you copied is suggested under it, one tap to fetch. Can be turned off.
 - **Downloads tab**: search by title or uploader, filter by All / MP3 / MP4, thumbnails with date, size and file type, and tap a finished download to play it.
@@ -43,12 +43,12 @@ Download the APK from [Releases](https://github.com/vantheythorng/Multi-Download
 Requirements: Android Studio with JDK 21, Android SDK platform 37. Gradle 9.4.1 and AGP 9.2.1 come with the wrapper.
 
 ```sh
-./gradlew :app:assembleDebug        # app/build/outputs/apk/debug/Multi-Downloader_dev_<versionName>_<versionCode>.apk
+./gradlew :app:assembleDebug        # app/build/outputs/apk/debug/Mekora-Player_dev_<versionName>_<versionCode>.apk
 ./gradlew :app:testDebugUnitTest    # unit tests
 ./gradlew :app:lintDebug
 ```
 
-Builds target arm64-v8a only, so the APK carries a single copy of the native Python and FFmpeg. APKs are named `Multi-Downloader_<dev|pro>_<versionName>_<versionCode>.apk` (debug = `dev`, release = `pro`); the version comes from `gradle/libs.versions.toml`.
+Builds target arm64-v8a only, so the APK carries a single copy of the native Python and FFmpeg. APKs are named `Mekora-Player_<dev|pro>_<versionName>_<versionCode>.apk` (debug = `dev`, release = `pro`); the version comes from `gradle/libs.versions.toml`.
 
 ### Release signing
 
@@ -69,7 +69,7 @@ keyPassword=…
 
 ```sh
 ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
-adb install -r app/build/outputs/apk/debug/Multi-Downloader_dev_*.apk
+adb install -r app/build/outputs/apk/debug/Mekora-Player_dev_*.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell am instrument -w com.kwan.multidownloader.test/androidx.test.runner.AndroidJUnitRunner
 adb uninstall com.kwan.multidownloader.test
@@ -98,7 +98,7 @@ youtubedl-android 0.18.1 bundles libwebp aligned to 4 KB pages, so on 16 KB-page
 
 ## Licence
 
-Multi-Downloader is free software, licensed under the **GNU General Public License v3.0**. See [LICENSE](LICENSE).
+Mekora Player is free software, licensed under the **GNU General Public License v3.0**. See [LICENSE](LICENSE).
 
 Copyright © 2026 K'wan
 
@@ -116,7 +116,7 @@ It builds on these open-source projects, also listed in the app under **Settings
 | AndroidX, Kotlin, Koin, Coil, OkHttp, Jackson, Apache Commons | Apache-2.0 |
 | Simple Icons (platform logos) | CC0-1.0 |
 
-The platform logos are trademarks of their owners and are shown only to label which site a link is from; Multi-Downloader isn't affiliated with or endorsed by any of them.
+The platform logos are trademarks of their owners and are shown only to label which site a link is from; Mekora Player isn't affiliated with or endorsed by any of them.
 
 youtubedl-android is GPL-3.0, which is why the app is GPL-3.0 too: anyone distributing it must also make its source available under the same licence.
 

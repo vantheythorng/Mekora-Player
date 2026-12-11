@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Multi-Downloader</string>
+    <string name="app_name">Mekora Player</string>
 
     <!-- Share-in -->
     <string name="share_label_download">@string/app_name</string>
@@ -96,7 +96,7 @@
     <!-- Licences -->
     <string name="licences_title">Open-source licences</string>
     <string name="licences_summary">yt-dlp, FFmpeg, Python and the other projects this app is built on</string>
-    <string name="licences_intro">Multi-Downloader is built on these open-source projects. Tap one to see its licence and source. Because it includes GPL-3.0 software, the app\'s own source code is published too (Settings → About → Source code).</string>
+    <string name="licences_intro">Mekora Player is built on these open-source projects. Tap one to see its licence and source. Because it includes GPL-3.0 software, the app\'s own source code is published too (Settings → About → Source code).</string>
     <string name="licence_use_ytdlp">finds and downloads the media</string>
     <string name="licence_use_youtubedl">runs yt-dlp on Android</string>
     <string name="licence_use_ffmpeg">converts to MP3 and merges video</string>
@@ -136,7 +136,7 @@
 
     <!-- First-run notice -->
     <string name="notice_title">Before you start</string>
-    <string name="notice_personal_use">Multi-Downloader is for personal use.</string>
+    <string name="notice_personal_use">Mekora Player is for personal use.</string>
     <string name="notice_copyright">Only download what you have the right to, and respect copyright and each platform\'s terms. You are responsible for what you download.</string>
     <string name="notice_privacy">The app doesn\'t collect or upload anything. Your downloads stay on your phone.</string>
     <string name="notice_accept">I understand</string>
@@ -170,8 +170,8 @@
     <string name="error_unavailable">This video is unavailable or was removed.</string>
     <string name="error_link_not_found">Link not found. It may have been deleted.</string>
     <string name="error_rate_limited">The site is limiting downloads. Try again in a few minutes.</string>
-    <string name="error_login_required">This post needs a login. Multi-Downloader can only download public posts.</string>
-    <string name="error_no_video">This post has only photos. Multi-Downloader can only download video and audio.</string>
+    <string name="error_login_required">This post needs a login. Mekora Player can only download public posts.</string>
+    <string name="error_no_video">This post has only photos. Mekora Player can only download video and audio.</string>
     <string name="error_network">No connection. Check your internet and tap Retry.</string>
     <string name="error_extractor_outdated">Extractor outdated, update yt-dlp in Settings → Update now, then tap Retry.</string>
     <string name="error_site_changed">This site changed and yt-dlp can\'t handle it yet. Try again later.</string>

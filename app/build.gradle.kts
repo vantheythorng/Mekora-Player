@@ -74,14 +74,14 @@ android {
     }
 }
 
-// APK names: <name>_<dev|pro>_<versionName>_<versionCode>.apk, e.g. Multi-Downloader_pro_1.0.0_2026102801.apk.
+// APK names: <name>_<dev|pro>_<versionName>_<versionCode>.apk, e.g. Mekora-Player_pro_1.0.0_2026102801.apk.
 // AGP 9 has no public API for this; VariantOutputImpl.outputFileName is the supported-in-practice hook.
 androidComponents {
     onVariants { variant ->
         val stage = if (variant.buildType == "release") "pro" else "dev"
         variant.outputs.forEach { output ->
             (output as? VariantOutputImpl)?.outputFileName?.set(
-                output.versionName.zip(output.versionCode) { name, code -> "Multi-Downloader_${stage}_${name}_$code.apk" }
+                output.versionName.zip(output.versionCode) { name, code -> "Mekora-Player_${stage}_${name}_$code.apk" }
             )
         }
     }

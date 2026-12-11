@@ -98,7 +98,8 @@ class MediaStoreSaver(private val context: Context) {
     }
 
     companion object {
-        const val FOLDER = "MultiDownloader"
+        /** New downloads only; files saved before the rename stay in the old MultiDownloader folder. */
+        const val FOLDER = "MekoraPlayer"
         private const val TAG = "MediaStoreSaver"
     }
 }
