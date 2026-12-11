@@ -153,6 +153,7 @@
     <string name="home_clear">Clear</string>
     <string name="home_fetch">Fetch</string>
     <string name="home_supported">Supported platforms</string>
+    <string name="home_open_app">open %1$s</string>
     <string name="home_empty_hint">Paste or share a link from YouTube, YouTube Music, Facebook, TikTok, X, Instagram or Pinterest.</string>
     <string name="home_loading">Loading info…</string>
     <string name="home_updating_extractor">Updating yt-dlp…</string>
