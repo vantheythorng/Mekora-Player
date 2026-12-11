@@ -21,21 +21,29 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RangeSlider
+import androidx.compose.material3.RangeSliderState
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.media3.common.C
@@ -62,6 +70,7 @@ fun ClipSheet(
     val context = LocalContext.current
     val currentOnDuration by rememberUpdatedState(onDuration)
     var playing by remember { mutableStateOf(false) }
+    var positionMs by remember { mutableLongStateOf(0L) }
     val player = remember {
         ExoPlayer.Builder(context).build().apply {
             // Audio only, so an MP4's picture is never decoded.
@@ -94,8 +103,12 @@ fun ClipSheet(
             return@LaunchedEffect
         }
         player.seekTo(state.startMs)
+        positionMs = state.startMs
         player.play()
-        while (player.currentPosition < state.endMs && player.playbackState != Player.STATE_ENDED) delay(50)
+        while (player.currentPosition < state.endMs && player.playbackState != Player.STATE_ENDED) {
+            positionMs = player.currentPosition
+            delay(50)
+        }
         playing = false
     }
 
@@ -117,25 +130,80 @@ fun ClipSheet(
             )
 
             if (state.durationMs > 0) {
+                val enabled = state.progress == null
+                val sliderState = remember(state.durationMs) {
+                    RangeSliderState(state.startMs.toFloat(), state.endMs.toFloat(), trackRange = 0f..state.durationMs.toFloat())
+                }
+                // The range lives in ClipState; set end first when moving right so start isn't clamped to the old end.
+                if (state.startMs > sliderState.endValue) {
+                    sliderState.endValue = state.endMs.toFloat()
+                    sliderState.startValue = state.startMs.toFloat()
+                } else {
+                    sliderState.startValue = state.startMs.toFloat()
+                    sliderState.endValue = state.endMs.toFloat()
+                }
+                val colors = SliderDefaults.colors()
+                // While previewing, the range starts grey and fills with the active colour up to the play position.
+                val previewColors = colors.copy(activeTrackColor = colors.inactiveTrackColor)
                 RangeSlider(
-                    value = state.startMs.toFloat()..state.endMs.toFloat(),
+                    state = sliderState,
                     onValueChange = { range ->
                         playing = false
                         onRangeChange(range.start.toLong(), range.endInclusive.toLong())
                     },
-                    valueRange = 0f..state.durationMs.toFloat(),
-                    enabled = state.progress == null,
+                    enabled = enabled,
+                    colors = colors,
+                    track = { rangeState ->
+                        SliderDefaults.Track(
+                            rangeSliderState = rangeState,
+                            enabled = enabled,
+                            colors = if (playing) previewColors else colors,
+                            modifier = Modifier.drawWithContent {
+                                drawContent()
+                                if (!playing) return@drawWithContent
+                                val duration = state.durationMs.toFloat()
+                                // Same gap the default track leaves beside each thumb: half the 4dp thumb plus 6dp.
+                                val gap = 8.dp.toPx()
+                                val from = size.width * (state.startMs / duration) + gap
+                                val to = minOf(size.width * (positionMs / duration), size.width * (state.endMs / duration) - gap)
+                                if (to <= from) return@drawWithContent
+                                val left = if (layoutDirection == LayoutDirection.Rtl) size.width - to else from
+                                drawRoundRect(
+                                    color = colors.activeTrackColor,
+                                    topLeft = Offset(left, 0f),
+                                    size = Size(to - from, size.height),
+                                    cornerRadius = CornerRadius(2.dp.toPx()),
+                                )
+                            },
+                        )
+                    },
                 )
+                // The ends are the whole file; the middle is the clip, and the play time while previewing.
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(clipTime(state.startMs), style = MaterialTheme.typography.bodyMedium)
-                    Spacer(Modifier.weight(1f))
                     Text(
-                        stringResource(R.string.clip_length, clipTime(state.lengthMs)),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
+                        clipTime(0),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.weight(1f))
-                    Text(clipTime(state.endMs), style = MaterialTheme.typography.bodyMedium)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            stringResource(R.string.clip_range, clipTime(state.startMs), clipTime(state.endMs)),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Text(
+                            if (playing) stringResource(R.string.clip_playing_at, clipTime(positionMs))
+                            else stringResource(R.string.clip_length, clipTime(state.lengthMs)),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        clipTime(state.durationMs),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             } else {
                 // Until the player knows the length.

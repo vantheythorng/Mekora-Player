@@ -215,6 +215,8 @@
     <string name="action_clip">Clip audio</string>
     <string name="clip_title">Clip audio</string>
     <string name="clip_length">%1$s clip</string>
+    <string name="clip_range">%1$s – %2$s</string>
+    <string name="clip_playing_at">Playing %1$s</string>
     <string name="clip_preview">Preview</string>
     <string name="clip_stop">Stop</string>
     <string name="clip_send">Send</string>
