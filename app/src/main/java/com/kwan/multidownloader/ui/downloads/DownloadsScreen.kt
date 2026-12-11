@@ -87,6 +87,7 @@ import com.kwan.multidownloader.ui.components.errorText
 import com.kwan.multidownloader.ui.components.formatDate
 import com.kwan.multidownloader.ui.components.formatSize
 import com.kwan.multidownloader.ui.components.topBarHeight
+import com.kwan.multidownloader.ui.components.dropUnlessResumed
 import com.kwan.multidownloader.ui.components.statusLabel
 import com.kwan.multidownloader.work.DownloadNotifications
 import org.koin.androidx.compose.koinViewModel
@@ -145,7 +146,7 @@ fun DownloadsScreen(
                     item,
                     rowActions(item, viewModel, context),
                     selected = null,
-                    onClick = { context.play(item) },
+                    onClick = { context.play(item) }.dropUnlessResumed(),
                     onLongClick = {},
                 )
                 HorizontalDivider()
@@ -159,7 +160,7 @@ fun DownloadsScreen(
                         item.contentUri?.let { it.toUri() to (item.mimeType ?: item.type.mimeType) }
                     }
                     context.startSafely(ShareIntents.shareMultiple(files))
-                },
+                }.dropUnlessResumed(),
                 onDelete = viewModel::deleteSelected,
             )
         }
@@ -191,7 +192,7 @@ fun DownloadsScreen(
                                 !selecting -> context.play(item)
                                 selectable -> viewModel.toggleSelection(item.id)
                             }
-                        },
+                        }.dropUnlessResumed(),
                         onLongClick = { if (selectable) viewModel.toggleSelection(item.id) },
                     )
                     HorizontalDivider()

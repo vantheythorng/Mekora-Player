@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.kwan.multidownloader.R
+import com.kwan.multidownloader.ui.components.dropUnlessResumed
 
 /** One bundled component: [licence] is the SPDX-style name, [url] its project or licence page. */
 private data class Component(val name: String, val licence: String, val usedForRes: Int, val url: String)
@@ -63,13 +64,15 @@ fun LicencesScreen(modifier: Modifier = Modifier) {
                 headlineContent = { Text(component.name) },
                 supportingContent = { Text("${component.licence} · ${stringResource(component.usedForRes)}") },
                 trailingContent = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) },
-                modifier = Modifier.clickable {
-                    try {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, component.url.toUri()))
-                    } catch (e: ActivityNotFoundException) {
-                        Toast.makeText(context, R.string.no_app_to_open, Toast.LENGTH_SHORT).show()
-                    }
-                },
+                modifier = Modifier.clickable(
+                    onClick = {
+                        try {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, component.url.toUri()))
+                        } catch (e: ActivityNotFoundException) {
+                            Toast.makeText(context, R.string.no_app_to_open, Toast.LENGTH_SHORT).show()
+                        }
+                    }.dropUnlessResumed(),
+                ),
             )
             HorizontalDivider()
         }

@@ -74,6 +74,7 @@ import com.kwan.multidownloader.domain.MediaType
 import com.kwan.multidownloader.domain.Platform
 import com.kwan.multidownloader.domain.Quality
 import com.kwan.multidownloader.ui.components.qualityLabel
+import com.kwan.multidownloader.ui.components.dropUnlessResumed
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -363,7 +364,7 @@ private fun AboutSection(onOpenLicences: () -> Unit) {
         supportingContent = { Text(stringResource(R.string.licences_summary)) },
         leadingContent = { Icon(Icons.Filled.Gavel, contentDescription = null) },
         trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
-        modifier = Modifier.clickable(onClick = onOpenLicences),
+        modifier = Modifier.clickable(onClick = onOpenLicences.dropUnlessResumed()),
     )
     val sourceUrl = stringResource(R.string.settings_about_source_url)
     ListItem(
@@ -371,13 +372,15 @@ private fun AboutSection(onOpenLicences: () -> Unit) {
         supportingContent = { Text(stringResource(R.string.settings_about_source_label)) },
         leadingContent = { Icon(Icons.Filled.Code, contentDescription = null) },
         trailingContent = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) },
-        modifier = Modifier.clickable {
-            try {
-                context.startActivity(Intent(Intent.ACTION_VIEW, sourceUrl.toUri()))
-            } catch (e: ActivityNotFoundException) {
-                Toast.makeText(context, R.string.no_app_to_open, Toast.LENGTH_SHORT).show()
-            }
-        },
+        modifier = Modifier.clickable(
+            onClick = {
+                try {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, sourceUrl.toUri()))
+                } catch (e: ActivityNotFoundException) {
+                    Toast.makeText(context, R.string.no_app_to_open, Toast.LENGTH_SHORT).show()
+                }
+            }.dropUnlessResumed(),
+        ),
     )
 }
 
@@ -497,13 +500,15 @@ private fun BatteryUsageRow() {
         },
         leadingContent = { Icon(icon, contentDescription = null) },
         trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
-        modifier = Modifier.clickable {
-            try {
-                context.startActivity(BatteryUsage.intentFor(context, mode))
-            } catch (e: ActivityNotFoundException) {
-                // Some OEM builds drop the request dialog; the app info page always exists.
-                context.startActivity(BatteryUsage.appDetails(context))
-            }
-        },
+        modifier = Modifier.clickable(
+            onClick = {
+                try {
+                    context.startActivity(BatteryUsage.intentFor(context, mode))
+                } catch (e: ActivityNotFoundException) {
+                    // Some OEM builds drop the request dialog; the app info page always exists.
+                    context.startActivity(BatteryUsage.appDetails(context))
+                }
+            }.dropUnlessResumed(),
+        ),
     )
 }

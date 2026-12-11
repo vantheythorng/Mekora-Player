@@ -54,6 +54,7 @@ import com.kwan.multidownloader.ui.components.CompactNavigationBar
 import com.kwan.multidownloader.ui.components.CompactNavigationBarItem
 import com.kwan.multidownloader.ui.components.FirstRunNotice
 import com.kwan.multidownloader.ui.components.LocalCompactBars
+import com.kwan.multidownloader.ui.components.dropUnlessResumed
 import com.kwan.multidownloader.ui.downloads.DownloadsScreen
 import com.kwan.multidownloader.ui.home.HomeScreen
 import com.kwan.multidownloader.ui.settings.LicencesScreen
@@ -131,7 +132,8 @@ private fun AppRoot(openDownloadsRequests: Int, settingsRepository: SettingsRepo
     val navController = rememberNavController()
     val settings by settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
     val compact = settings?.compactBars ?: Settings().compactBars
-    val destination = navController.currentBackStackEntryAsState().value?.destination
+    val backStackEntry = navController.currentBackStackEntryAsState().value
+    val destination = backStackEntry?.destination
     val onLicences = destination?.hasRoute(LicencesRoute::class) == true
     val onDownloads = destination?.hasRoute(DownloadsRoute::class) == true
     val current = topLevelRoutes.firstOrNull { item -> destination?.hierarchy?.any { it.hasRoute(item.route::class) } == true }
@@ -156,7 +158,10 @@ private fun AppRoot(openDownloadsRequests: Int, settingsRepository: SettingsRepo
         modifier = Modifier.fillMaxSize(),
         // Downloads draws its own top bar, with search.
         topBar = {
-            if (!onDownloads) AppTopBar(title = title, onBack = if (onLicences) ({ navController.popBackStack() }) else null)
+            // The bar is outside the NavHost, so guard back with the screen's own entry, not the activity.
+            val popBack: () -> Unit = { navController.popBackStack() }
+            val onBack = if (onLicences && backStackEntry != null) popBack.dropUnlessResumed(backStackEntry) else null
+            if (!onDownloads) AppTopBar(title = title, onBack = onBack)
         },
         bottomBar = { if (!onLicences) BottomBar(navController) },
     ) { innerPadding ->
