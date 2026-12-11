@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -163,6 +164,12 @@ fun DownloadDialogs(viewModel: DownloadsViewModel) {
     LaunchedEffect(viewModel) {
         viewModel.clipReady.collect { ready -> context.startSafely(ShareIntents.shareClip(context, ready.file, ready.title)) }
     }
+    val resources = LocalResources.current
+    LaunchedEffect(viewModel) {
+        viewModel.clipSaved.collect { folder ->
+            Toast.makeText(context, resources.getString(R.string.clip_saved, folder), Toast.LENGTH_SHORT).show()
+        }
+    }
 
     clip?.let { state ->
         ClipSheet(
@@ -170,6 +177,7 @@ fun DownloadDialogs(viewModel: DownloadsViewModel) {
             onDuration = viewModel::setClipDuration,
             onRangeChange = viewModel::setClipRange,
             onSend = viewModel::sendClip,
+            onSave = viewModel::saveClip,
             onDismiss = viewModel::dismissClip,
         )
     }

@@ -35,6 +35,10 @@ fun groupFolders(tracks: List<DeviceTrack>): List<DeviceFolder> =
         }
         .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
 
+/** The folder at [relativePath] (saved clips, say), or null when it has nothing in it. */
+fun List<DeviceTrack>.folderAt(relativePath: String): DeviceFolder? =
+    filter { it.relativePath?.trimEnd('/') == relativePath.trimEnd('/') }.let(::groupFolders).firstOrNull()
+
 /** A folder's tracks, in the order its list shows them. */
 fun List<DeviceTrack>.inFolder(bucketId: Long): List<DeviceTrack> = filter { it.bucketId == bucketId }.sortedWith(TrackOrder)
 

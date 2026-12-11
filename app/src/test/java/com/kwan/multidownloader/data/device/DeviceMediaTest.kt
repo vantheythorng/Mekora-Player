@@ -52,6 +52,15 @@ class DeviceMediaTest {
         assertEquals(2L, folders[1].cover.id)
     }
 
+    @Test fun finds_the_clips_folder_by_its_path() {
+        val clip = track(5, "Song (0s-30s)", bucketId = 30, bucketName = "Clips").copy(relativePath = "Music/MekoraPlayer/Clips/")
+        val tracks = listOf(clip, track(6, "Other", bucketId = 40, bucketName = "Clips").copy(relativePath = "Music/Other/Clips/"))
+        val folder = tracks.folderAt("Music/MekoraPlayer/Clips")
+        assertEquals(30L, folder?.bucketId)
+        assertEquals(1, folder?.trackCount)
+        assertNull(listOf(tracks[1]).folderAt("Music/MekoraPlayer/Clips"))
+    }
+
     @Test fun lists_a_folders_tracks_by_title() {
         val tracks = listOf(
             track(1, "beta", bucketId = 10, bucketName = "x"),

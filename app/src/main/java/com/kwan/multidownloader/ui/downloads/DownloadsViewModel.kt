@@ -5,6 +5,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kwan.multidownloader.data.AudioClipper
+import com.kwan.multidownloader.data.MediaStoreSaver
 import com.kwan.multidownloader.data.DownloadRepository
 import com.kwan.multidownloader.data.RenameResult
 import com.kwan.multidownloader.data.db.DownloadEntity
@@ -69,6 +70,7 @@ data class RenameState(
 class DownloadsViewModel(
     private val repository: DownloadRepository,
     private val clipper: AudioClipper,
+    private val saver: MediaStoreSaver,
 ) : ViewModel() {
 
     private val _typeFilter = MutableStateFlow<MediaType?>(null)
@@ -208,7 +210,21 @@ class DownloadsViewModel(
         state.copy(startMs = snap(startMs).coerceAtMost(end), endMs = end, failed = false)
     }
 
-    fun sendClip() {
+    private val _clipSaved = Channel<String>(Channel.BUFFERED)
+    /** The folder each saved clip went to, once, for the screen to say so. */
+    val clipSaved: Flow<String> = _clipSaved.receiveAsFlow()
+
+    /** Makes the clip, then opens the share sheet for it. */
+    fun sendClip() = makeClip { state, file -> _clipReady.send(ClipReady(file, state.item.title)) }
+
+    /** Makes the clip and keeps it in Music/MekoraPlayer/Clips, named after the song and the range. */
+    fun saveClip() = makeClip { state, file ->
+        val name = "${file.nameWithoutExtension} (${clipLabel(state.startMs)}-${clipLabel(state.endMs)}).$CLIP_EXTENSION"
+        saver.saveClip(file, name, AudioClipper.MIME_TYPE)
+        _clipSaved.send(MediaStoreSaver.CLIPS_PATH)
+    }
+
+    private fun makeClip(then: suspend (ClipState, File) -> Unit) {
         val state = _clip.value?.takeIf { it.canSend } ?: return
         val uri = state.item.contentUri?.toUri() ?: return
         _clip.value = state.copy(progress = 0f, failed = false)
@@ -226,8 +242,8 @@ class DownloadsViewModel(
                     name = name,
                     onProgress = { p -> _clip.update { it?.copy(progress = p) } },
                 )
+                then(state, file)
                 _clip.value = null
-                _clipReady.send(ClipReady(file, state.item.title))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -252,6 +268,12 @@ class DownloadsViewModel(
 
     private fun launch(block: suspend () -> Unit) {
         viewModelScope.launch { block() }
+    }
+
+    /** 1m05s style: no colons, which some file managers can't show in names. */
+    private fun clipLabel(ms: Long): String {
+        val seconds = ms / 1000
+        return if (seconds >= 60) "%dm%02ds".format(seconds / 60, seconds % 60) else "${seconds}s"
     }
 
     private companion object {

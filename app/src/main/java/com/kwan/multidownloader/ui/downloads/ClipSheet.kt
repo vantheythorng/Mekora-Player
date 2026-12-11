@@ -2,6 +2,7 @@ package com.kwan.multidownloader.ui.downloads
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,10 +12,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -66,6 +69,7 @@ fun ClipSheet(
     onDuration: (Long) -> Unit,
     onRangeChange: (Long, Long) -> Unit,
     onSend: () -> Unit,
+    onSave: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -224,15 +228,29 @@ fun ClipSheet(
                 )
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 4.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
                 OutlinedButton(
                     onClick = { playing = !playing },
                     enabled = state.durationMs > 0 && state.progress == null,
                     modifier = Modifier.weight(1f),
+                    contentPadding = ClipButtonPadding,
                 ) {
                     Icon(if (playing) Icons.Filled.Stop else Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text(stringResource(if (playing) R.string.clip_stop else R.string.clip_preview))
+                }
+                FilledTonalButton(
+                    onClick = {
+                        playing = false
+                        onSave()
+                    },
+                    enabled = state.canSend,
+                    modifier = Modifier.weight(1f),
+                    contentPadding = ClipButtonPadding,
+                ) {
+                    Icon(Icons.Filled.SaveAlt, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                    Text(stringResource(R.string.clip_save))
                 }
                 Button(
                     onClick = {
@@ -241,6 +259,7 @@ fun ClipSheet(
                     },
                     enabled = state.canSend,
                     modifier = Modifier.weight(1f),
+                    contentPadding = ClipButtonPadding,
                 ) {
                     Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
@@ -250,5 +269,8 @@ fun ClipSheet(
         }
     }
 }
+
+/** Three buttons share the row, so they keep less space at their sides. */
+private val ClipButtonPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
 
 private fun clipTime(ms: Long): String = formatDuration((ms / 1000).toInt())

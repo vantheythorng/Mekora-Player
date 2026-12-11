@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -43,10 +44,15 @@ class HomeTabViewModel(
         .map { all -> all.filter { it.contentUri != null }.sortedByDescending { it.completedAt ?: it.createdAt }.take(RECENT_COUNT) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /** The phone's audio folders; null until loaded, or while not allowed. */
+    /** Saved clips, shown first among the folders even without the permission; null while there are none. */
+    val clips: StateFlow<DeviceFolder?> = device.observeClipsFolder()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** The phone's other audio folders; null until loaded, or while not allowed. */
     @OptIn(ExperimentalCoroutinesApi::class)
     val folders: StateFlow<List<DeviceFolder>?> = _allowed
         .flatMapLatest { allowed -> if (allowed) device.observeFolders() else flowOf(null) }
+        .combine(clips) { folders, clips -> folders?.filter { it.bucketId != clips?.bucketId } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Favorites first, then the user's own. */

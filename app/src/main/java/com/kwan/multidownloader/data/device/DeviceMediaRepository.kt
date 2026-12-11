@@ -11,6 +11,7 @@ import android.os.Looper
 import android.provider.MediaStore
 import android.util.Log
 import androidx.core.content.ContextCompat
+import com.kwan.multidownloader.data.MediaStoreSaver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.awaitClose
@@ -37,14 +38,20 @@ class DeviceMediaRepository(private val context: Context) {
     fun hasPermission(): Boolean =
         ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
 
-    /** Every audio file, kept up to date; empty without the permission. */
+    /**
+     * Every audio file, kept up to date. Without the permission MediaStore lists only the files
+     * this app saved itself (its downloads and clips).
+     */
     @OptIn(FlowPreview::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     fun observeTracks(): Flow<List<DeviceTrack>> =
         merge(flowOf(Unit), changes().debounce(CHANGE_DEBOUNCE_MS))
-            .mapLatest { if (hasPermission()) query() else emptyList() }
+            .mapLatest { query() }
             .flowOn(Dispatchers.IO)
 
     fun observeFolders(): Flow<List<DeviceFolder>> = observeTracks().map(::groupFolders)
+
+    /** The saved clips' folder, or null while there are none; needs no permission. */
+    fun observeClipsFolder(): Flow<DeviceFolder?> = observeTracks().map { it.folderAt(MediaStoreSaver.CLIPS_PATH) }
 
     fun observeFolder(bucketId: Long): Flow<List<DeviceTrack>> = observeTracks().map { it.inFolder(bucketId) }
 

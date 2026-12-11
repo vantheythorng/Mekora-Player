@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.LibraryMusic
@@ -55,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -97,6 +99,7 @@ fun HomeTab(
     val allowed by viewModel.allowed.collectAsStateWithLifecycle()
     val recent by viewModel.recent.collectAsStateWithLifecycle()
     val folders by viewModel.folders.collectAsStateWithLifecycle()
+    val clips = viewModel.clips.collectAsStateWithLifecycle().value?.copy(name = stringResource(R.string.home_clips))
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
     var naming by rememberSaveable { mutableStateOf(false) }
 
@@ -149,15 +152,22 @@ fun HomeTab(
             }
         }
 
-        if (allowed) {
+        if (allowed || clips != null) {
             fullWidth { SectionHeader(stringResource(R.string.home_folders)) }
+        }
+        if (clips != null) {
+            item(key = "clips") {
+                FolderCard(clips, fallback = Icons.Filled.ContentCut, onClick = { onOpenFolder(clips) }.dropUnlessResumed())
+            }
+        }
+        if (allowed) {
             when {
                 folders == null -> fullWidth {
                     Box(modifier = Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
                     }
                 }
-                folders.orEmpty().isEmpty() -> fullWidth {
+                folders.orEmpty().isEmpty() && clips == null -> fullWidth {
                     Text(
                         stringResource(R.string.home_no_music),
                         style = MaterialTheme.typography.bodyMedium,
@@ -352,14 +362,14 @@ private fun RecentCard(item: DownloadEntity, onClick: () -> Unit, onPlayNext: ()
 private val RecentCardWidth = 140.dp
 
 @Composable
-private fun FolderCard(folder: DeviceFolder, onClick: () -> Unit) {
+private fun FolderCard(folder: DeviceFolder, onClick: () -> Unit, fallback: ImageVector = Icons.Filled.Folder) {
     Column(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Artwork(
             model = AudioArt(folder.cover.uri),
-            fallback = Icons.Filled.Folder,
+            fallback = fallback,
             modifier = Modifier.fillMaxWidth().aspectRatio(1f),
             cornerRadius = 12.dp,
             iconSize = 48.dp,

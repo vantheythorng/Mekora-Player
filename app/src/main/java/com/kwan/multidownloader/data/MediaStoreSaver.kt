@@ -22,27 +22,36 @@ enum class RenameResult { RENAMED, UNCHANGED, INVALID, EXISTS, MISSING, NOT_ALLO
 /** Copies a finished temp file into public storage so it shows up in Gallery and music apps (API 29+). */
 class MediaStoreSaver(private val context: Context) {
 
-    suspend fun save(file: File, displayName: String, type: MediaType, location: SaveLocation): SavedFile = withContext(Dispatchers.IO) {
-        val resolver = context.contentResolver
-        val collection = collectionFor(type, location)
-        val values = ContentValues().apply {
-            put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
-            put(MediaStore.MediaColumns.MIME_TYPE, type.mimeType)
-            put(MediaStore.MediaColumns.RELATIVE_PATH, "${rootFolder(type, location)}/$FOLDER")
-            put(MediaStore.MediaColumns.IS_PENDING, 1)
-        }
-        val uri = resolver.insert(collection, values) ?: throw IOException("Couldn't create the file in shared storage")
-        try {
-            resolver.openOutputStream(uri)?.use { out ->
-                file.inputStream().use { it.copyTo(out) }
-            } ?: throw IOException("Couldn't open the file in shared storage")
-            resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
-        } catch (e: Exception) {
-            resolver.delete(uri, null, null)
-            throw e
-        }
-        SavedFile(uri, type.mimeType, file.length(), rootFolder(type, location))
+    suspend fun save(file: File, displayName: String, type: MediaType, location: SaveLocation): SavedFile {
+        val uri = copyIn(file, displayName, type.mimeType, collectionFor(type, location), "${rootFolder(type, location)}/$FOLDER")
+        return SavedFile(uri, type.mimeType, file.length(), rootFolder(type, location))
     }
+
+    /** Keeps an audio clip in [CLIPS_PATH]; a name already taken there gets a number added. */
+    suspend fun saveClip(file: File, displayName: String, mimeType: String): Uri =
+        copyIn(file, displayName, mimeType, MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), CLIPS_PATH)
+
+    private suspend fun copyIn(file: File, displayName: String, mimeType: String, collection: Uri, relativePath: String): Uri =
+        withContext(Dispatchers.IO) {
+            val resolver = context.contentResolver
+            val values = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
+                put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
+                put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath)
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+            val uri = resolver.insert(collection, values) ?: throw IOException("Couldn't create the file in shared storage")
+            try {
+                resolver.openOutputStream(uri)?.use { out ->
+                    file.inputStream().use { it.copyTo(out) }
+                } ?: throw IOException("Couldn't open the file in shared storage")
+                resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+            } catch (e: Exception) {
+                resolver.delete(uri, null, null)
+                throw e
+            }
+            uri
+        }
 
     /** Removes a file this app created; returns false if it was already gone. */
     suspend fun delete(uri: Uri): Boolean = withContext(Dispatchers.IO) {
@@ -100,6 +109,8 @@ class MediaStoreSaver(private val context: Context) {
     companion object {
         /** New downloads only; files saved before the rename stay in the old MultiDownloader folder. */
         const val FOLDER = "MekoraPlayer"
+        /** Where saved clips go, also how Home finds them. */
+        val CLIPS_PATH = "${Environment.DIRECTORY_MUSIC}/$FOLDER/Clips"
         private const val TAG = "MediaStoreSaver"
     }
 }

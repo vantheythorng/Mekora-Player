@@ -245,6 +245,7 @@
     <string name="home_all_downloads">All downloads</string>
     <string name="home_no_downloads">No finished downloads yet</string>
     <string name="home_folders">Folders</string>
+    <string name="home_clips">Clips</string>
     <plurals name="home_tracks">
         <item quantity="one">%1$d track</item>
         <item quantity="other">%1$d tracks</item>
@@ -295,6 +296,8 @@
     <string name="clip_preview">Preview</string>
     <string name="clip_stop">Stop</string>
     <string name="clip_send">Send</string>
+    <string name="clip_save">Save</string>
+    <string name="clip_saved">Clip saved to %1$s</string>
     <string name="clip_making">Making the clip…</string>
     <string name="clip_failed">Couldn\'t make the clip</string>
     <string name="rename_title">Rename file</string>
