@@ -366,6 +366,7 @@ private fun AppearanceSection(settings: Settings, viewModel: SettingsViewModel, 
         enabled = !settings.glass.enabled,
         disabledNote = stringResource(R.string.settings_bottom_bar_glass_locked),
     )
+    AppIconRow()
     // Wallpaper colours only exist on Android 12+.
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         SwitchRow(
@@ -375,6 +376,23 @@ private fun AppearanceSection(settings: Settings, viewModel: SettingsViewModel, 
             onCheckedChange = { on -> viewModel.update { it.copy(dynamicColor = on) } },
         )
     }
+}
+
+/** The home screen icon; it changes once the app is in the background. */
+@Composable
+private fun AppIconRow() {
+    val context = LocalContext.current
+    var current by remember { mutableStateOf(AppIcon.current(context)) }
+    ChoiceRow(
+        title = stringResource(R.string.app_icon),
+        options = AppIcon.entries.map { it to stringResource(it.labelRes) },
+        selected = current,
+        onSelect = { icon ->
+            AppIcon.choose(context, icon)
+            current = icon
+        },
+        description = stringResource(R.string.app_icon_when),
+    )
 }
 
 /** English or Khmer, each with its flag and its own name; picking one redraws the app in it. */

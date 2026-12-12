@@ -183,6 +183,13 @@
     <string name="setup_bar_compact_hint">A slim bar that leaves more room for content</string>
     <string name="setup_bar_full_hint">The standard bar, with larger icons</string>
     <string name="setup_bar_floating_hint">A rounded bar floating over the content</string>
+    <string name="app_icon">App icon</string>
+    <string name="app_icon_default">Default</string>
+    <string name="app_icon_default_hint">Coral and white on navy</string>
+    <string name="app_icon_monochrome">Monochrome</string>
+    <string name="app_icon_monochrome_hint">Slate and white on black, like the app\'s colours</string>
+    <string name="app_icon_when">The home screen icon changes when you leave the app. It can take a moment, and some launchers need it added to the home screen again.</string>
+    <string name="setup_icon_text">Choose the icon for your home screen and app drawer.</string>
     <string name="setup_battery_title">Downloads in the background</string>
     <string name="setup_battery_text">Downloads keep going after you leave the app, but Android may pause them to save battery unless the app is allowed to run in the background.</string>
     <string name="setup_battery_allow">Allow background use</string>

@@ -47,9 +47,22 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:label="@string/app_name"
             android:launchMode="singleTop"
-            android:theme="@style/Theme.MultiDownloader.Starting">
+            android:theme="@style/Theme.MultiDownloader.Starting" />
+
+        <!--
+          The launcher entry, one alias per app icon (ui/settings/AppIcon.kt); exactly one is enabled.
+          The share-target metadata sits on them because Android reads it from the launcher entry.
+        -->
+        <!-- Default icon: coral and navy. -->
+        <activity-alias
+            android:name=".LauncherDefault"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -59,7 +72,27 @@
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
-        </activity>
+        </activity-alias>
+
+        <!-- Monochrome icon: slate and black. -->
+        <activity-alias
+            android:name=".LauncherMonochrome"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_mono"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_mono_round"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Declares the share-target for the "Download MP3" / "Download Video" sharing shortcuts. -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
 
         <!-- Share-in: appears in the share sheet of YouTube, YT Music, Facebook, TikTok, X, Instagram, Pinterest. -->
         <activity

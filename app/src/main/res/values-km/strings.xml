@@ -177,6 +177,13 @@
     <string name="setup_bar_compact_hint">របារស្ដើង ដែលទុកកន្លែងច្រើនសម្រាប់មាតិកា</string>
     <string name="setup_bar_full_hint">របារស្តង់ដារ ជាមួយរូបតំណាងធំជាង</string>
     <string name="setup_bar_floating_hint">របារមូលអណ្ដែតពីលើមាតិកា</string>
+    <string name="app_icon">រូបតំណាងកម្មវិធី</string>
+    <string name="app_icon_default">លំនាំដើម</string>
+    <string name="app_icon_default_hint">ពណ៌ផ្កាថ្ម និងស លើផ្ទៃខៀវចាស់</string>
+    <string name="app_icon_monochrome">ពណ៌តែមួយ</string>
+    <string name="app_icon_monochrome_hint">ពណ៌ប្រផេះ និងស លើផ្ទៃខ្មៅ ដូចពណ៌របស់កម្មវិធី</string>
+    <string name="app_icon_when">រូបតំណាងលើអេក្រង់ដើមប្ដូរ ពេលអ្នកចាកចេញពីកម្មវិធី។ វាអាចចំណាយពេលបន្តិច ហើយកម្មវិធីបើកដំណើរការខ្លះត្រូវការបន្ថែមវាទៅអេក្រង់ដើមម្ដងទៀត។</string>
+    <string name="setup_icon_text">ជ្រើសរើសរូបតំណាងសម្រាប់អេក្រង់ដើម និងថតកម្មវិធីរបស់អ្នក។</string>
     <string name="setup_battery_title">ការទាញយកនៅផ្ទៃខាងក្រោយ</string>
     <string name="setup_battery_text">ការទាញយកនៅតែបន្ត បន្ទាប់ពីអ្នកចាកចេញពីកម្មវិធី ប៉ុន្តែ Android អាចផ្អាកវាដើម្បីសន្សំថ្ម លុះត្រាតែកម្មវិធីត្រូវបានអនុញ្ញាតឱ្យដំណើរការនៅផ្ទៃខាងក្រោយ។</string>
     <string name="setup_battery_allow">អនុញ្ញាតការប្រើនៅផ្ទៃខាងក្រោយ</string>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Android 12+: the system splash shows the icon of the launcher entry that opened the app, so it
+      follows the chosen app icon (Default or Monochrome). With no icon set, Android uses the
+      activity's own; core-splashscreen would otherwise pass on the fixed one from values/.
+    -->
+    <style name="Theme.MultiDownloader.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@null</item>
+        <item name="postSplashScreenTheme">@style/Theme.MultiDownloader</item>
+    </style>
+</resources>

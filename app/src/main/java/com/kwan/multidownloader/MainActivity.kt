@@ -91,6 +91,7 @@ import com.kwan.multidownloader.data.settings.Settings
 import com.kwan.multidownloader.data.settings.SettingsRepository
 import com.kwan.multidownloader.playback.PlayableMedia
 import com.kwan.multidownloader.playback.toPlayable
+import com.kwan.multidownloader.share.ShareShortcuts
 import com.kwan.multidownloader.ui.components.AppTopBar
 import com.kwan.multidownloader.ui.components.BottomEdgeBlur
 import com.kwan.multidownloader.ui.components.CompactNavigationBar
@@ -121,6 +122,7 @@ import com.kwan.multidownloader.ui.language.AppLanguage
 import com.kwan.multidownloader.ui.player.FullScreenPlayer
 import com.kwan.multidownloader.ui.player.MiniPlayer
 import com.kwan.multidownloader.ui.player.PlayerViewModel
+import com.kwan.multidownloader.ui.settings.AppIcon
 import com.kwan.multidownloader.ui.settings.GlassScreen
 import com.kwan.multidownloader.ui.settings.LicencesScreen
 import com.kwan.multidownloader.ui.settings.SettingsScreen
@@ -217,6 +219,12 @@ class MainActivity : ComponentActivity() {
                 AppRoot(openDownloadsRequests = openDownloadsRequests, openDownloadsTab = openDownloadsTab, openPlayerRequests = openPlayerRequests)
             }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // A new app icon is put on the home screen once the app is out of sight (see AppIcon.choose).
+        if (!isChangingConfigurations && AppIcon.applyChosen(this)) ShareShortcuts.publish(this)
     }
 
     override fun onNewIntent(intent: Intent) {

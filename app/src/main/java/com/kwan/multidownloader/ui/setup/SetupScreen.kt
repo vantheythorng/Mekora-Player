@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,6 +31,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.BatteryAlert
 import androidx.compose.material.icons.filled.BatteryFull
 import androidx.compose.material.icons.filled.BlurOn
@@ -58,9 +60,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -80,6 +85,7 @@ import com.kwan.multidownloader.ui.components.ButtonKind
 import com.kwan.multidownloader.ui.components.GlassSurface
 import com.kwan.multidownloader.ui.components.LocalGlassEnabled
 import com.kwan.multidownloader.ui.language.AppLanguage
+import com.kwan.multidownloader.ui.settings.AppIcon
 import com.kwan.multidownloader.ui.settings.BatteryMode
 import com.kwan.multidownloader.ui.settings.BatteryUsage
 import com.kwan.multidownloader.ui.settings.GlassPreview
@@ -87,11 +93,11 @@ import com.kwan.multidownloader.ui.settings.SettingsViewModel
 import org.koin.androidx.compose.koinViewModel
 
 /** The setup's steps, in order, for everyone. The notice is last: accepting it finishes setup. */
-private enum class SetupStep { LANGUAGE, THEME, GLASS, BOTTOM_BAR, BATTERY, NOTICE }
+private enum class SetupStep { LANGUAGE, THEME, GLASS, BOTTOM_BAR, ICON, BATTERY, NOTICE }
 
 /**
  * Setup, shown instead of the app until it's finished, on a new install and once after updating from
- * a version without it: the app's language, theme, glass and bottom bar,
+ * a version without it: the app's language, theme, glass, bottom bar and home screen icon,
  * background battery use, then the personal-use notice, all of them every time (even if the notice
  * was accepted before). Each choice is saved as it's made, so the theme and glass change at once.
  * Skip goes straight to the notice, which must still be accepted. Everything here is in Settings too.
@@ -224,6 +230,7 @@ private fun StepContent(step: SetupStep, settings: Settings, viewModel: Settings
             }
             if (glass) Note(stringResource(R.string.settings_bottom_bar_glass_locked))
         }
+        SetupStep.ICON -> IconStep()
         SetupStep.BATTERY -> BatteryStep()
         SetupStep.NOTICE -> {
             StepHeader(Icons.Filled.Info, stringResource(R.string.notice_title), null)
@@ -261,6 +268,42 @@ private fun LanguageStep() {
                 leading = { Text(language.flag, fontSize = 28.sp) },
             )
         }
+    }
+}
+
+/** The home screen icon, each drawn as a launcher shows it; it changes once the app is in the background. */
+@Composable
+private fun IconStep() {
+    val context = LocalContext.current
+    var current by remember { mutableStateOf(AppIcon.current(context)) }
+    StepHeader(Icons.Filled.Apps, stringResource(R.string.app_icon), stringResource(R.string.setup_icon_text))
+    Options {
+        AppIcon.entries.forEach { icon ->
+            OptionCard(
+                selected = icon == current,
+                title = stringResource(icon.labelRes),
+                subtitle = stringResource(icon.hintRes),
+                onClick = {
+                    AppIcon.choose(context, icon)
+                    current = icon
+                },
+                leading = { AppIconImage(icon, Modifier.size(52.dp)) },
+            )
+        }
+    }
+    Note(stringResource(R.string.app_icon_when))
+}
+
+/**
+ * [icon] as a round launcher icon: its adaptive layers, cropped to the middle 72 of their 108dp as
+ * launchers do.
+ */
+@Composable
+private fun AppIconImage(icon: AppIcon, modifier: Modifier = Modifier) {
+    Box(modifier.clip(CircleShape), contentAlignment = Alignment.Center) {
+        val layer = Modifier.fillMaxSize().scale(108f / 72f)
+        Image(painterResource(icon.background), contentDescription = null, modifier = layer)
+        Image(painterResource(icon.foreground), contentDescription = null, modifier = layer)
     }
 }
 
