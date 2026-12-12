@@ -1,11 +1,10 @@
 package com.kwan.multidownloader.ui.player
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,13 +15,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import com.kwan.multidownloader.R
+import com.kwan.multidownloader.ui.components.AppAlertDialog
+import com.kwan.multidownloader.ui.components.DialogAction
 
 /**
  * Names a playlist: [title] is New playlist or Rename playlist, [initial] the current name.
@@ -43,7 +43,7 @@ fun PlaylistNameDialog(
     val name = value.text.trim()
     LaunchedEffect(Unit) { focus.requestFocus() }
 
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -57,11 +57,7 @@ fun PlaylistNameDialog(
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
             )
         },
-        confirmButton = {
-            TextButton(onClick = { onConfirm(name) }, enabled = name.isNotEmpty()) { Text(confirmLabel) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
-        },
+        confirm = DialogAction(confirmLabel, { onConfirm(name) }, enabled = name.isNotEmpty()),
+        dismiss = DialogAction(stringResource(R.string.action_cancel), onDismiss),
     )
 }

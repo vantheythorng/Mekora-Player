@@ -28,10 +28,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -40,6 +42,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.kwan.multidownloader.data.settings.BottomBarStyle
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.hazeGlass
 
 /** The bottom bar setting, provided at the app root for the bars that follow it. */
 val LocalBottomBarStyle = staticCompositionLocalOf { BottomBarStyle.FULL }
@@ -67,13 +72,20 @@ fun FloatingNavigationBar(
     // softTint is mixed for the plain page background and nearly vanishes on the bar's own grey, so
     // the capsule takes the full tone: about 1.3:1 against the bar in light, 1.7:1 in dark.
     val indicatorColor = MaterialTheme.colorScheme.secondaryContainer
-    Surface(
-        shape = CircleShape,
-        color = barColor,
-        tonalElevation = NavigationBarDefaults.Elevation,
-        shadowElevation = 6.dp,
-        modifier = modifier,
-    ) {
+    val backdrop = LocalAppBackdrop.current
+    val glass = LocalGlassEnabled.current && backdrop != null
+    // With glass, the capsule is a lens over the bar: glass of its own over the same screen content,
+    // tinted so the selection still shows.
+    val lensStyle = remember(indicatorColor) {
+        GlassStyle {
+            shape(CircleShape)
+            tint(indicatorColor.copy(alpha = 0.6f))
+            // No border: the lens is set off by its tint alone, without glass's dark outline or light rim.
+            edgeOutline(Color.Transparent, 0.dp)
+            rimHighlight(intensity = 0f, width = 0.dp, sides = 0f)
+        }
+    }
+    val bar: @Composable () -> Unit = {
         BoxWithConstraints(
             modifier = Modifier.fillMaxWidth().height(FloatingBarHeight).padding(IndicatorInset),
         ) {
@@ -84,11 +96,15 @@ fun FloatingNavigationBar(
                 label = "floatingNavIndicator",
             )
             if (selectedIndex in 0 until itemCount) {
+                val place = Modifier
+                    .offset { IntOffset(offset.roundToPx(), 0) }
+                    .size(width = itemWidth, height = maxHeight)
                 Box(
-                    modifier = Modifier
-                        .offset { IntOffset(offset.roundToPx(), 0) }
-                        .size(width = itemWidth, height = maxHeight)
-                        .background(indicatorColor, CircleShape),
+                    modifier = if (glass) {
+                        place.hazeGlass(input = HazeInput.Sources(backdrop!!), style = lensStyle)
+                    } else {
+                        place.background(indicatorColor, CircleShape)
+                    },
                 )
             }
             Row(
@@ -97,6 +113,24 @@ fun FloatingNavigationBar(
                 content = content,
             )
         }
+    }
+    if (glass) {
+        GlassSurface(
+            shape = CircleShape,
+            fallbackColor = barColor,
+            modifier = modifier,
+            backdrop = backdrop,
+            role = null,
+        ) { bar() }
+    } else {
+        Surface(
+            shape = CircleShape,
+            color = barColor,
+            tonalElevation = NavigationBarDefaults.Elevation,
+            shadowElevation = 6.dp,
+            modifier = modifier,
+            content = bar,
+        )
     }
 }
 

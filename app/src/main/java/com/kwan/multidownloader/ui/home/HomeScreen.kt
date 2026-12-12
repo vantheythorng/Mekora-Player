@@ -21,13 +21,11 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -59,8 +57,11 @@ import com.kwan.multidownloader.R
 import com.kwan.multidownloader.domain.ParsedLink
 import com.kwan.multidownloader.domain.Platform
 import com.kwan.multidownloader.share.PlatformApps
+import com.kwan.multidownloader.ui.components.AppButton
+import com.kwan.multidownloader.ui.components.ButtonKind
 import com.kwan.multidownloader.ui.components.FormatBottomSheet
 import com.kwan.multidownloader.ui.components.LocalBottomContentPadding
+import com.kwan.multidownloader.ui.components.LocalTopContentPadding
 import com.kwan.multidownloader.ui.components.PlatformIcon
 import com.kwan.multidownloader.ui.components.dropUnlessResumed
 import kotlinx.coroutines.launch
@@ -103,7 +104,7 @@ fun HomeScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
-            .padding(bottom = LocalBottomContentPadding.current),
+            .padding(top = LocalTopContentPadding.current, bottom = LocalBottomContentPadding.current),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         // The copied-link suggestion sits right under the field, like a browser's address bar suggestion.
@@ -164,7 +165,7 @@ fun HomeScreen(
 
         SupportedPlatforms(detected = state.platform)
 
-        Button(
+        AppButton(
             onClick = {
                 focusManager.clearFocus()
                 viewModel.fetch()
@@ -184,7 +185,7 @@ fun HomeScreen(
                 message = fetch.messageRes?.let { stringResource(it) } ?: fetch.message.orEmpty(),
                 onRetry = viewModel::fetch.takeIf { fetch.canRetry },
             )
-            is FetchState.Loaded -> OutlinedButton(onClick = viewModel::showSheet, modifier = Modifier.fillMaxWidth()) {
+            is FetchState.Loaded -> AppButton(kind = ButtonKind.OUTLINED, onClick = viewModel::showSheet, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.home_show_formats))
             }
         }

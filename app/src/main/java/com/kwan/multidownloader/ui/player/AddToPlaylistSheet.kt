@@ -17,9 +17,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +28,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kwan.multidownloader.R
 import com.kwan.multidownloader.data.db.PlaylistSummary
+import com.kwan.multidownloader.ui.components.AppBottomSheet
 
 /**
  * Add to playlist: New playlist at the top ([onNew] asks for its name), then the user's
@@ -44,7 +43,7 @@ fun AddToPlaylistSheet(
     onNew: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    AppBottomSheet(onDismissRequest = onDismiss) {
         Text(
             stringResource(R.string.playlist_add_to),
             style = MaterialTheme.typography.titleLarge,

@@ -11,11 +11,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
@@ -24,11 +23,7 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -63,7 +58,7 @@ fun FormatBottomSheet(
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    AppBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         FormatSheetContent(info, defaultType, defaultQuality, onDownload)
     }
 }
@@ -122,17 +117,12 @@ fun FormatSheetContent(
 
         info.extraDescription?.let { ExpandableText(it) }
 
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            MediaType.entries.forEachIndexed { index, option ->
-                SegmentedButton(
-                    selected = type == option,
-                    onClick = { type = option },
-                    shape = SegmentedButtonDefaults.itemShape(index, MediaType.entries.size),
-                ) {
-                    Text(stringResource(if (option == MediaType.AUDIO_MP3) R.string.format_audio else R.string.format_video))
-                }
-            }
-        }
+        SegmentedSwitch(
+            options = MediaType.entries.map { stringResource(if (it == MediaType.AUDIO_MP3) R.string.format_audio else R.string.format_video) },
+            selectedIndex = MediaType.entries.indexOf(type),
+            onSelect = { type = MediaType.entries[it] },
+            modifier = Modifier.fillMaxWidth(),
+        )
 
         QualityDropdown(type = type, quality = quality, onSelect = { quality = it })
 
@@ -143,7 +133,7 @@ fun FormatSheetContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        Button(onClick = { onDownload(type, quality) }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+        AppButton(onClick = { onDownload(type, quality) }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
             Icon(Icons.Filled.Download, contentDescription = null)
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.format_download))

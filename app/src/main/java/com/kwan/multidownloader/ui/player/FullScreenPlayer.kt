@@ -39,20 +39,13 @@ import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -85,7 +78,12 @@ import com.kwan.multidownloader.R
 import com.kwan.multidownloader.data.db.PlaylistSummary
 import com.kwan.multidownloader.playback.PlayMode
 import com.kwan.multidownloader.playback.SleepTimer
+import com.kwan.multidownloader.ui.components.AppSlider
+import com.kwan.multidownloader.ui.components.GlassChip
+import com.kwan.multidownloader.ui.components.GlassIconButton
+import com.kwan.multidownloader.ui.components.GlassSurface
 import com.kwan.multidownloader.ui.components.MediaThumbnail
+import com.kwan.multidownloader.ui.components.SegmentedSwitch
 import com.kwan.multidownloader.ui.components.formatDuration
 import com.kwan.multidownloader.ui.downloads.RowAction
 import com.kwan.multidownloader.ui.downloads.RowMenu
@@ -160,18 +158,12 @@ fun FullScreenPlayer(
                     Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.player_collapse))
                 }
                 if (isVideo) {
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.align(Alignment.Center)) {
-                        SegmentedButton(
-                            selected = videoMode,
-                            onClick = { videoMode = true },
-                            shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                        ) { Text(stringResource(R.string.player_video)) }
-                        SegmentedButton(
-                            selected = !videoMode,
-                            onClick = { videoMode = false },
-                            shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                        ) { Text(stringResource(R.string.player_audio)) }
-                    }
+                    SegmentedSwitch(
+                        options = listOf(stringResource(R.string.player_video), stringResource(R.string.player_audio)),
+                        selectedIndex = if (videoMode) 0 else 1,
+                        onSelect = { videoMode = it == 0 },
+                        modifier = Modifier.align(Alignment.Center),
+                    )
                 }
                 Box(modifier = Modifier.align(Alignment.CenterEnd)) {
                     RowMenu(title, actions)
@@ -226,7 +218,7 @@ fun FullScreenPlayer(
                 item {
                     // One chip for how the queue plays; each tap moves to the next mode.
                     val mode = nowPlaying.playMode
-                    FilterChip(
+                    GlassChip(
                         selected = mode != PlayMode.IN_ORDER,
                         onClick = { onPlayMode(mode.next) },
                         label = { Text(stringResource(mode.labelRes)) },
@@ -234,7 +226,7 @@ fun FullScreenPlayer(
                     )
                 }
                 item {
-                    FilterChip(
+                    GlassChip(
                         selected = isFavorite,
                         onClick = onToggleFavorite,
                         label = { Text(stringResource(R.string.player_favorite)) },
@@ -248,7 +240,7 @@ fun FullScreenPlayer(
                     )
                 }
                 item {
-                    AssistChip(
+                    GlassChip(
                         onClick = { playlistSheetOpen = true },
                         label = { Text(stringResource(R.string.player_playlist)) },
                         leadingIcon = {
@@ -270,17 +262,23 @@ fun FullScreenPlayer(
                 horizontalArrangement = Arrangement.spacedBy(24.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = onPrevious, enabled = nowPlaying.hasPrevious, modifier = Modifier.size(56.dp)) {
+                GlassIconButton(onClick = onPrevious, enabled = nowPlaying.hasPrevious, size = 56.dp) {
                     Icon(Icons.Filled.SkipPrevious, contentDescription = stringResource(R.string.player_previous), modifier = Modifier.size(32.dp))
                 }
-                FilledIconButton(onClick = onPlayPause, modifier = Modifier.size(72.dp)) {
+                GlassIconButton(
+                    onClick = onPlayPause,
+                    emphasis = true,
+                    size = 72.dp,
+                    offColor = MaterialTheme.colorScheme.primary,
+                    offContentColor = MaterialTheme.colorScheme.onPrimary,
+                ) {
                     Icon(
                         if (nowPlaying.showPlay) Icons.Filled.PlayArrow else Icons.Filled.Pause,
                         contentDescription = stringResource(if (nowPlaying.showPlay) R.string.player_play else R.string.player_pause),
                         modifier = Modifier.size(36.dp),
                     )
                 }
-                IconButton(onClick = onNext, enabled = nowPlaying.hasNext, modifier = Modifier.size(56.dp)) {
+                GlassIconButton(onClick = onNext, enabled = nowPlaying.hasNext, size = 56.dp) {
                     Icon(Icons.Filled.SkipNext, contentDescription = stringResource(R.string.player_next), modifier = Modifier.size(32.dp))
                 }
             }
@@ -379,7 +377,7 @@ private fun SleepTimerChip(
         value = null
     }
     Box {
-        FilterChip(
+        GlassChip(
             selected = timer != null,
             onClick = { open = true },
             label = {
@@ -435,10 +433,10 @@ private val SleepMinutes = listOf(15, 30, 45, 60)
 @Composable
 private fun UpNextHandle(count: Int, onOpen: () -> Unit) {
     val swipe = with(LocalDensity.current) { 24.dp.toPx() }
-    Surface(
+    GlassSurface(
         onClick = onOpen,
         shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        fallbackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier
             .height(UpNextHandleHeight)
             .pointerInput(onOpen) {
@@ -486,7 +484,7 @@ private fun SeekBar(positionMs: Long, durationMs: Long, onSeek: (Long) -> Unit) 
     val max = durationMs.coerceAtLeast(1L).toFloat()
     val shownMs = draggingMs ?: pending?.takeIf { !caughtUp }?.targetMs?.toFloat() ?: positionMs.toFloat()
     Column(modifier = Modifier.fillMaxWidth()) {
-        Slider(
+        AppSlider(
             value = shownMs.coerceIn(0f, max),
             onValueChange = { draggingMs = it },
             onValueChangeFinished = {

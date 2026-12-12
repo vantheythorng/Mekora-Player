@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -43,6 +44,45 @@ enum class BottomBarStyle {
     }
 }
 
+/** Frosted: Haze's Regular glass, blurred. Clear: its Clear glass, which shows more of what's behind. */
+enum class GlassLook { FROSTED, CLEAR }
+
+/**
+ * The glass look, edited on Settings → Appearance → Glass. Blur and refraction scale the
+ * chosen [look]'s own values (1 = as Haze draws it); tint and strength are absolute.
+ */
+data class GlassSettings(
+    /** Off by default: the app starts plain, and Settings → Appearance → Glass turns it on. */
+    val enabled: Boolean = false,
+    /** Clear by default (2026-12-12): with [increaseContrast] on and [reduceTransparency] off. */
+    val look: GlassLook = GlassLook.CLEAR,
+    /** How strongly the glass is tinted with the page colour, which keeps text on it readable. */
+    val tint: Float = DEFAULT_TINT,
+    val blur: Float = 1f,
+    val refraction: Float = 1f,
+    /** The whole effect's opacity. */
+    val strength: Float = 1f,
+    /** Haze's Reduce transparency: more opaque glass, what's behind it harder to make out. */
+    val reduceTransparency: Boolean = false,
+    /** Haze's Increase contrast: a minimum contrast and a clearer edge. On by default. */
+    val increaseContrast: Boolean = true,
+) {
+    /** Every value inside its slider's range, so a bad saved value can't reach Haze, which rejects it. */
+    fun clamped(): GlassSettings = copy(
+        tint = tint.coerceIn(TINT_RANGE),
+        blur = blur.coerceIn(SCALE_RANGE),
+        refraction = refraction.coerceIn(SCALE_RANGE),
+        strength = strength.coerceIn(STRENGTH_RANGE),
+    )
+
+    companion object {
+        const val DEFAULT_TINT = 0.25f
+        val TINT_RANGE = 0f..0.8f
+        val SCALE_RANGE = 0f..2f
+        val STRENGTH_RANGE = 0.2f..1f
+    }
+}
+
 data class Settings(
     val defaultType: MediaType = MediaType.VIDEO_MP4,
     val defaultVideoQuality: String = Quality.BEST,
@@ -66,12 +106,29 @@ data class Settings(
     val dynamicColor: Boolean = false,
     /** The bottom bar; top bars are 64dp with [BottomBarStyle.FULL] and 56dp otherwise. */
     val bottomBarStyle: BottomBarStyle = BottomBarStyle.FULL,
+    val glass: GlassSettings = GlassSettings(),
     /** The first-run "personal use, respect copyright" notice was acknowledged. */
     val noticeAccepted: Boolean = false,
 ) {
     /** YouTube Music defaults to audio; everything else uses the saved default. */
     fun defaultTypeFor(platform: Platform): MediaType =
         if (platform == Platform.YT_MUSIC) MediaType.AUDIO_MP3 else defaultType
+
+    /**
+     * The bottom bar on screen: always Floating while glass is on (the only bar with glass, and the
+     * Bottom bar setting is locked then), otherwise the saved [bottomBarStyle].
+     */
+    val shownBottomBar: BottomBarStyle
+        get() = if (glass.enabled) BottomBarStyle.FLOATING else bottomBarStyle
+
+    /**
+     * Glass on or off. Turning it on also picks the Floating bottom bar, the only one with glass;
+     * turning it off leaves the bar as it is.
+     */
+    fun withGlass(on: Boolean): Settings = copy(
+        glass = glass.copy(enabled = on),
+        bottomBarStyle = if (on) BottomBarStyle.FLOATING else bottomBarStyle,
+    )
 
     fun defaultQuality(type: MediaType): String = when (type) {
         MediaType.AUDIO_MP3 -> Quality.audio(mp3Bitrate)
@@ -113,6 +170,15 @@ class SettingsRepository(context: Context) {
             prefs[Keys.THEME] = next.theme.name
             prefs[Keys.DYNAMIC_COLOR] = next.dynamicColor
             prefs[Keys.BOTTOM_BAR_STYLE] = next.bottomBarStyle.name
+            val glass = next.glass.clamped()
+            prefs[Keys.GLASS_ENABLED] = glass.enabled
+            prefs[Keys.GLASS_LOOK] = glass.look.name
+            prefs[Keys.GLASS_TINT] = glass.tint
+            prefs[Keys.GLASS_BLUR] = glass.blur
+            prefs[Keys.GLASS_REFRACTION] = glass.refraction
+            prefs[Keys.GLASS_STRENGTH] = glass.strength
+            prefs[Keys.GLASS_REDUCE_TRANSPARENCY] = glass.reduceTransparency
+            prefs[Keys.GLASS_INCREASE_CONTRAST] = glass.increaseContrast
             prefs[Keys.NOTICE_ACCEPTED] = next.noticeAccepted
         }
     }
@@ -145,6 +211,16 @@ class SettingsRepository(context: Context) {
             theme = enumOrNull<ThemeMode>(this[Keys.THEME]) ?: defaults.theme,
             dynamicColor = this[Keys.DYNAMIC_COLOR] ?: defaults.dynamicColor,
             bottomBarStyle = BottomBarStyle.from(this[Keys.BOTTOM_BAR_STYLE], this[Keys.LEGACY_COMPACT_BARS]),
+            glass = GlassSettings(
+                enabled = this[Keys.GLASS_ENABLED] ?: defaults.glass.enabled,
+                look = enumOrNull<GlassLook>(this[Keys.GLASS_LOOK]) ?: defaults.glass.look,
+                tint = this[Keys.GLASS_TINT] ?: defaults.glass.tint,
+                blur = this[Keys.GLASS_BLUR] ?: defaults.glass.blur,
+                refraction = this[Keys.GLASS_REFRACTION] ?: defaults.glass.refraction,
+                strength = this[Keys.GLASS_STRENGTH] ?: defaults.glass.strength,
+                reduceTransparency = this[Keys.GLASS_REDUCE_TRANSPARENCY] ?: defaults.glass.reduceTransparency,
+                increaseContrast = this[Keys.GLASS_INCREASE_CONTRAST] ?: defaults.glass.increaseContrast,
+            ).clamped(),
             noticeAccepted = this[Keys.NOTICE_ACCEPTED] ?: defaults.noticeAccepted,
         )
     }
@@ -172,6 +248,14 @@ class SettingsRepository(context: Context) {
         val BOTTOM_BAR_STYLE = stringPreferencesKey("bottom_bar_style")
         // The old "Compact top and bottom bars" switch: only read, to carry its choice over to BOTTOM_BAR_STYLE.
         val LEGACY_COMPACT_BARS = booleanPreferencesKey("compact_navigation")
+        val GLASS_ENABLED = booleanPreferencesKey("glass_enabled")
+        val GLASS_LOOK = stringPreferencesKey("glass_look")
+        val GLASS_TINT = floatPreferencesKey("glass_tint")
+        val GLASS_BLUR = floatPreferencesKey("glass_blur")
+        val GLASS_REFRACTION = floatPreferencesKey("glass_refraction")
+        val GLASS_STRENGTH = floatPreferencesKey("glass_strength")
+        val GLASS_REDUCE_TRANSPARENCY = booleanPreferencesKey("glass_reduce_transparency")
+        val GLASS_INCREASE_CONTRAST = booleanPreferencesKey("glass_increase_contrast")
         val NOTICE_ACCEPTED = booleanPreferencesKey("notice_accepted")
     }
 

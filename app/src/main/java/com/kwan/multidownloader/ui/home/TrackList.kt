@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,7 +29,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kwan.multidownloader.R
 import com.kwan.multidownloader.playback.PlayableMedia
+import com.kwan.multidownloader.ui.components.AppButton
+import com.kwan.multidownloader.ui.components.ButtonKind
 import com.kwan.multidownloader.ui.components.LocalBottomContentPadding
+import com.kwan.multidownloader.ui.components.LocalTopContentPadding
 import com.kwan.multidownloader.ui.components.MediaThumbnail
 import com.kwan.multidownloader.ui.components.formatDuration
 import com.kwan.multidownloader.ui.downloads.RowAction
@@ -47,7 +49,7 @@ fun TrackList(
     actionsFor: (PlayableMedia) -> List<RowAction>,
     modifier: Modifier = Modifier,
 ) {
-    LazyColumn(modifier = modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomContentPadding.current)) {
+    LazyColumn(modifier = modifier.fillMaxSize(), contentPadding = PaddingValues(top = LocalTopContentPadding.current, bottom = LocalBottomContentPadding.current)) {
         item {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -59,7 +61,7 @@ fun TrackList(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
-                FilledTonalButton(onClick = { onPlay(tracks, 0) }, enabled = tracks.isNotEmpty()) {
+                AppButton(kind = ButtonKind.TONAL, onClick = { onPlay(tracks, 0) }, enabled = tracks.isNotEmpty()) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text(stringResource(R.string.folder_play_all))

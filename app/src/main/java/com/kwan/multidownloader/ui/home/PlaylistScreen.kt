@@ -23,20 +23,17 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RemoveCircleOutline
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -63,10 +60,18 @@ import com.kwan.multidownloader.data.PlaylistRepository
 import com.kwan.multidownloader.data.PlaylistSong
 import com.kwan.multidownloader.data.db.PlaylistEntity
 import com.kwan.multidownloader.playback.PlayableMedia
+import com.kwan.multidownloader.ui.components.AppAlertDialog
+import com.kwan.multidownloader.ui.components.AppButton
 import com.kwan.multidownloader.ui.components.BackButton
+import com.kwan.multidownloader.ui.components.ButtonKind
+import com.kwan.multidownloader.ui.components.DialogAction
 import com.kwan.multidownloader.ui.components.LocalBottomContentPadding
+import com.kwan.multidownloader.ui.components.LocalGlassEnabled
+import com.kwan.multidownloader.ui.components.LocalTopContentPadding
 import com.kwan.multidownloader.ui.components.MediaThumbnail
+import com.kwan.multidownloader.ui.components.TopBarOverContent
 import com.kwan.multidownloader.ui.components.appTopBarColors
+import com.kwan.multidownloader.ui.components.glassTopBarColors
 import com.kwan.multidownloader.ui.components.topBarHeight
 import com.kwan.multidownloader.ui.downloads.RowAction
 import com.kwan.multidownloader.ui.downloads.RowMenu
@@ -152,22 +157,27 @@ fun PlaylistScreen(
     }
 
     val topBarScroll = TopAppBarDefaults.pinnedScrollBehavior()
-    Column(modifier = modifier.fillMaxSize().nestedScroll(topBarScroll.nestedScrollConnection)) {
-        TopAppBar(
-            title = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            navigationIcon = { BackButton(onBack) },
-            actions = {
-                if (playlist != null && !playlist.isFavorites) {
-                    PlaylistMenu(onRename = { renaming = true }, onDelete = { confirmingDelete = true })
-                }
-            },
-            // Behind the status bar (the app's Scaffold leaves it to this bar), so the tint reaches the top.
-            windowInsets = TopAppBarDefaults.windowInsets,
-            expandedHeight = topBarHeight(),
-            colors = appTopBarColors(),
-            scrollBehavior = topBarScroll,
-        )
-
+    val glass = LocalGlassEnabled.current
+    // Glass: the songs scroll under the bar, which is glass over them.
+    TopBarOverContent(
+        modifier = modifier.fillMaxSize().nestedScroll(topBarScroll.nestedScrollConnection),
+        top = {
+            TopAppBar(
+                title = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                navigationIcon = { BackButton(onBack) },
+                actions = {
+                    if (playlist != null && !playlist.isFavorites) {
+                        PlaylistMenu(onRename = { renaming = true }, onDelete = { confirmingDelete = true })
+                    }
+                },
+                // Behind the status bar (the app's Scaffold leaves it to this bar), so the tint reaches the top.
+                windowInsets = TopAppBarDefaults.windowInsets,
+                expandedHeight = topBarHeight(),
+                colors = if (glass) glassTopBarColors() else appTopBarColors(),
+                scrollBehavior = topBarScroll,
+            )
+        },
+    ) {
         val loaded = songs
         when {
             playlist == null || loaded == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -208,21 +218,19 @@ fun PlaylistScreen(
     }
 
     if (confirmingDelete && playlist != null) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { confirmingDelete = false },
             title = { Text(stringResource(R.string.playlist_delete)) },
             text = { Text(stringResource(R.string.playlist_delete_confirm, playlist.name)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        confirmingDelete = false
-                        viewModel.delete()
-                    },
-                ) { Text(stringResource(R.string.action_delete)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmingDelete = false }) { Text(stringResource(R.string.action_cancel)) }
-            },
+            confirm = DialogAction(
+                stringResource(R.string.action_delete),
+                onClick = {
+                    confirmingDelete = false
+                    viewModel.delete()
+                },
+                destructive = true,
+            ),
+            dismiss = DialogAction(stringResource(R.string.action_cancel), { confirmingDelete = false }),
         )
     }
 }
@@ -279,7 +287,7 @@ private fun SongList(
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = LocalBottomContentPadding.current),
+        contentPadding = PaddingValues(top = LocalTopContentPadding.current, bottom = LocalBottomContentPadding.current),
     ) {
         item(key = "header") {
             Row(
@@ -292,7 +300,7 @@ private fun SongList(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
-                FilledTonalButton(onClick = onPlayAll, enabled = available > 0) {
+                AppButton(kind = ButtonKind.TONAL, onClick = onPlayAll, enabled = available > 0) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text(stringResource(R.string.folder_play_all))

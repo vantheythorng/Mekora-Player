@@ -4,10 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -22,7 +20,7 @@ import com.kwan.multidownloader.R
  */
 @Composable
 fun FirstRunNotice(onAccept: () -> Unit, onCancel: (() -> Unit)? = null) {
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = {},
         properties = DialogProperties(dismissOnBackPress = onCancel != null, dismissOnClickOutside = false),
         icon = { Icon(Icons.Filled.Info, contentDescription = null) },
@@ -34,7 +32,7 @@ fun FirstRunNotice(onAccept: () -> Unit, onCancel: (() -> Unit)? = null) {
                 Text(stringResource(R.string.notice_privacy))
             }
         },
-        confirmButton = { TextButton(onClick = onAccept) { Text(stringResource(R.string.notice_accept)) } },
-        dismissButton = onCancel?.let { cancel -> { TextButton(onClick = cancel) { Text(stringResource(R.string.action_cancel)) } } },
+        confirm = DialogAction(stringResource(R.string.notice_accept), onAccept),
+        dismiss = onCancel?.let { DialogAction(stringResource(R.string.action_cancel), it) },
     )
 }

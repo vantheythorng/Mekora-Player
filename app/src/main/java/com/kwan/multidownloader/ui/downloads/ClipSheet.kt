@@ -1,11 +1,13 @@
 package com.kwan.multidownloader.ui.downloads
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -14,20 +16,15 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.RangeSliderState
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -55,7 +52,14 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import com.kwan.multidownloader.R
+import com.kwan.multidownloader.ui.components.AppBottomSheet
+import com.kwan.multidownloader.ui.components.AppButton
+import com.kwan.multidownloader.ui.components.ButtonKind
+import com.kwan.multidownloader.ui.components.RoundSliderThumb
+import com.kwan.multidownloader.ui.components.RoundThumbTrackHeight
 import com.kwan.multidownloader.ui.components.formatDuration
+import com.kwan.multidownloader.ui.components.rememberTrackBackdrop
+import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.delay
 
 /**
@@ -118,10 +122,7 @@ fun ClipSheet(
         playing = false
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-    ) {
+    AppBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -151,6 +152,9 @@ fun ClipSheet(
                 val colors = SliderDefaults.colors()
                 // While previewing, the range starts grey and fills with the active colour up to the play position.
                 val previewColors = colors.copy(activeTrackColor = colors.inactiveTrackColor)
+                val startInteraction = remember { MutableInteractionSource() }
+                val endInteraction = remember { MutableInteractionSource() }
+                val trackBackdrop = rememberTrackBackdrop()
                 RangeSlider(
                     state = sliderState,
                     onValueChange = { range ->
@@ -159,26 +163,32 @@ fun ClipSheet(
                     },
                     enabled = enabled,
                     colors = colors,
+                    startThumbInteractionSource = startInteraction,
+                    endThumbInteractionSource = endInteraction,
+                    // Round thumbs (glass when glass is on) over a thin track they can bend.
+                    startThumb = { RoundSliderThumb(startInteraction, enabled, trackBackdrop) },
+                    endThumb = { RoundSliderThumb(endInteraction, enabled, trackBackdrop) },
                     track = { rangeState ->
                         SliderDefaults.Track(
                             rangeSliderState = rangeState,
                             enabled = enabled,
                             colors = if (playing) previewColors else colors,
-                            modifier = Modifier.drawWithContent {
+                            drawStopIndicator = null,
+                            thumbTrackGapSize = 0.dp,
+                            modifier = Modifier.height(RoundThumbTrackHeight).hazeSource(trackBackdrop).drawWithContent {
                                 drawContent()
                                 if (!playing) return@drawWithContent
                                 val duration = state.durationMs.toFloat()
-                                // Same gap the default track leaves beside each thumb: half the 4dp thumb plus 6dp.
-                                val gap = 8.dp.toPx()
-                                val from = size.width * (state.startMs / duration) + gap
-                                val to = minOf(size.width * (positionMs / duration), size.width * (state.endMs / duration) - gap)
+                                // The round thumbs leave no gap in the track, so the played part runs right up to them.
+                                val from = size.width * (state.startMs / duration)
+                                val to = minOf(size.width * (positionMs / duration), size.width * (state.endMs / duration))
                                 if (to <= from) return@drawWithContent
                                 val left = if (layoutDirection == LayoutDirection.Rtl) size.width - to else from
                                 drawRoundRect(
                                     color = colors.activeTrackColor,
                                     topLeft = Offset(left, 0f),
                                     size = Size(to - from, size.height),
-                                    cornerRadius = CornerRadius(2.dp.toPx()),
+                                    cornerRadius = CornerRadius(size.height / 2),
                                 )
                             },
                         )
@@ -229,7 +239,8 @@ fun ClipSheet(
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
-                OutlinedButton(
+                AppButton(
+                    kind = ButtonKind.OUTLINED,
                     onClick = { playing = !playing },
                     enabled = state.durationMs > 0 && state.progress == null,
                     modifier = Modifier.weight(1f),
@@ -239,7 +250,8 @@ fun ClipSheet(
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text(stringResource(if (playing) R.string.clip_stop else R.string.clip_preview))
                 }
-                FilledTonalButton(
+                AppButton(
+                    kind = ButtonKind.TONAL,
                     onClick = {
                         playing = false
                         onSave()
@@ -252,7 +264,7 @@ fun ClipSheet(
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text(stringResource(R.string.clip_save))
                 }
-                Button(
+                AppButton(
                     onClick = {
                         playing = false
                         onSend()

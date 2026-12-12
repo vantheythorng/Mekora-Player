@@ -2,10 +2,10 @@ package com.kwan.multidownloader.ui.settings
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import androidx.core.net.toUri
 import android.os.Build
 import android.text.format.DateUtils
 import android.widget.Toast
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -33,7 +33,6 @@ import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -41,9 +40,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,6 +50,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -60,10 +58,12 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kwan.multidownloader.BuildConfig
+import com.kwan.multidownloader.MultiDownloaderApp
 import com.kwan.multidownloader.R
 import com.kwan.multidownloader.data.settings.BottomBarStyle
 import com.kwan.multidownloader.data.settings.FileNameStyle
@@ -73,17 +73,20 @@ import com.kwan.multidownloader.data.settings.ThemeMode
 import com.kwan.multidownloader.domain.MediaType
 import com.kwan.multidownloader.domain.Platform
 import com.kwan.multidownloader.domain.Quality
+import com.kwan.multidownloader.ui.components.AppAlertDialog
+import com.kwan.multidownloader.ui.components.AppSwitch
+import com.kwan.multidownloader.ui.components.DialogAction
 import com.kwan.multidownloader.ui.components.LocalBottomContentPadding
-import com.kwan.multidownloader.ui.components.qualityLabel
+import com.kwan.multidownloader.ui.components.LocalTopContentPadding
 import com.kwan.multidownloader.ui.components.dropUnlessResumed
-import org.koin.androidx.compose.koinViewModel
-import androidx.activity.compose.LocalActivity
-import com.kwan.multidownloader.MultiDownloaderApp
+import com.kwan.multidownloader.ui.components.qualityLabel
 import com.kwan.multidownloader.ui.language.AppLanguage
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun SettingsScreen(
     onOpenLicences: () -> Unit,
+    onOpenGlass: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
@@ -105,7 +108,7 @@ fun SettingsScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(bottom = 16.dp + LocalBottomContentPadding.current),
+            .padding(top = LocalTopContentPadding.current, bottom = 16.dp + LocalBottomContentPadding.current),
     ) {
         DownloadSection(settings, viewModel)
         SharingSection(settings, viewModel)
@@ -113,7 +116,7 @@ fun SettingsScreen(
         ExtractorSection(settings, viewModel)
         SectionHeader(R.string.settings_background)
         BatteryUsageRow()
-        AppearanceSection(settings, viewModel)
+        AppearanceSection(settings, viewModel, onOpenGlass)
         PrivacySection()
         AboutSection(onOpenLicences)
     }
@@ -274,7 +277,7 @@ private fun CookiesSection(viewModel: SettingsViewModel) {
 @Composable
 private fun CookieWarningDialog(platform: Platform, onContinue: () -> Unit, onDismiss: () -> Unit) {
     val site = if (platform == Platform.YOUTUBE) stringResource(R.string.settings_cookies_youtube) else platform.displayName
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Filled.Warning, contentDescription = null) },
         title = { Text(stringResource(R.string.settings_cookies_warning_title)) },
@@ -288,8 +291,8 @@ private fun CookieWarningDialog(platform: Platform, onContinue: () -> Unit, onDi
                 ).forEach { Text("• $it") }
             }
         },
-        confirmButton = { TextButton(onClick = onContinue) { Text(stringResource(R.string.settings_cookies_warning_continue)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        confirm = DialogAction(stringResource(R.string.settings_cookies_warning_continue), onContinue),
+        dismiss = DialogAction(stringResource(R.string.action_cancel), onDismiss),
     )
 }
 
@@ -329,7 +332,7 @@ private fun ExtractorSection(settings: Settings, viewModel: SettingsViewModel) {
 }
 
 @Composable
-private fun AppearanceSection(settings: Settings, viewModel: SettingsViewModel) {
+private fun AppearanceSection(settings: Settings, viewModel: SettingsViewModel, onOpenGlass: () -> Unit) {
     SectionHeader(R.string.settings_appearance)
     LanguageRow()
     ChoiceRow(
@@ -342,6 +345,15 @@ private fun AppearanceSection(settings: Settings, viewModel: SettingsViewModel) 
         selected = settings.theme,
         onSelect = { theme -> viewModel.update { it.copy(theme = theme) } },
     )
+    ListItem(
+        headlineContent = { Text(stringResource(R.string.settings_glass)) },
+        supportingContent = {
+            Text(stringResource(if (settings.glass.enabled) R.string.settings_glass_on else R.string.settings_glass_off))
+        },
+        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+        modifier = Modifier.clickable(onClick = onOpenGlass.dropUnlessResumed()),
+    )
+    // Glass only has the Floating bar, so the choice is locked while glass is on.
     ChoiceRow(
         title = stringResource(R.string.settings_bottom_bar),
         options = listOf(
@@ -349,8 +361,10 @@ private fun AppearanceSection(settings: Settings, viewModel: SettingsViewModel) 
             BottomBarStyle.FULL to stringResource(R.string.settings_bottom_bar_full),
             BottomBarStyle.FLOATING to stringResource(R.string.settings_bottom_bar_floating),
         ),
-        selected = settings.bottomBarStyle,
+        selected = settings.shownBottomBar,
         onSelect = { style -> viewModel.update { it.copy(bottomBarStyle = style) } },
+        enabled = !settings.glass.enabled,
+        disabledNote = stringResource(R.string.settings_bottom_bar_glass_locked),
     )
     // Wallpaper colours only exist on Android 12+.
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -465,32 +479,41 @@ private fun Hint(text: String) {
 }
 
 @Composable
-private fun SwitchRow(title: String, summary: String?, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+internal fun SwitchRow(title: String, summary: String?, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     ListItem(
         headlineContent = { Text(title) },
         supportingContent = summary?.let { { Text(it) } },
-        trailingContent = { Switch(checked = checked, onCheckedChange = null) },
+        trailingContent = { AppSwitch(checked = checked, onCheckedChange = null) },
         modifier = Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
     )
 }
 
 /** Shows the current choice; tapping opens a dialog with all [options] and an optional [description] above them. */
 @Composable
-private fun <T> ChoiceRow(
+internal fun <T> ChoiceRow(
     title: String,
     options: List<Pair<T, String>>,
     selected: T,
     onSelect: (T) -> Unit,
     description: String? = null,
+    enabled: Boolean = true,
+    /** Said under the current choice while the row is disabled: why it can't be changed. */
+    disabledNote: String? = null,
 ) {
     var open by remember { mutableStateOf(false) }
+    val dim = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
     ListItem(
-        headlineContent = { Text(title) },
-        supportingContent = { Text(options.firstOrNull { it.first == selected }?.second.orEmpty()) },
-        modifier = Modifier.clickable { open = true },
+        headlineContent = { Text(title, color = if (enabled) Color.Unspecified else dim) },
+        supportingContent = {
+            Column {
+                Text(options.firstOrNull { it.first == selected }?.second.orEmpty(), color = if (enabled) Color.Unspecified else dim)
+                if (!enabled && disabledNote != null) Text(disabledNote)
+            }
+        },
+        modifier = Modifier.clickable(enabled = enabled) { open = true },
     )
     if (open) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { open = false },
             title = { Text(title) },
             text = {
@@ -525,8 +548,8 @@ private fun <T> ChoiceRow(
                     }
                 }
             },
-            confirmButton = {},
-            dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.share_close)) } },
+            confirm = null,
+            dismiss = DialogAction(stringResource(R.string.share_close), { open = false }),
         )
     }
 }

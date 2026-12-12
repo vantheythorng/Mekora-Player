@@ -11,6 +11,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -29,7 +30,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.Add
@@ -37,12 +37,10 @@ import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -55,7 +53,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -74,9 +72,14 @@ import com.kwan.multidownloader.data.db.PlaylistSummary
 import com.kwan.multidownloader.data.device.DeviceFolder
 import com.kwan.multidownloader.playback.PlayableMedia
 import com.kwan.multidownloader.playback.toPlayable
+import com.kwan.multidownloader.ui.components.AppButton
 import com.kwan.multidownloader.ui.components.Artwork
 import com.kwan.multidownloader.ui.components.AudioArt
+import com.kwan.multidownloader.ui.components.ButtonKind
+import com.kwan.multidownloader.ui.components.GlassSurface
 import com.kwan.multidownloader.ui.components.LocalBottomContentPadding
+import com.kwan.multidownloader.ui.components.LocalGlassEnabled
+import com.kwan.multidownloader.ui.components.LocalTopContentPadding
 import com.kwan.multidownloader.ui.components.MediaThumbnail
 import com.kwan.multidownloader.ui.components.dropUnlessResumed
 import com.kwan.multidownloader.ui.player.PlaylistNameDialog
@@ -111,7 +114,7 @@ fun HomeTab(
 
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 150.dp),
-        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + LocalBottomContentPadding.current),
+        contentPadding = PaddingValues(start = 16.dp, top = 16.dp + LocalTopContentPadding.current, end = 16.dp, bottom = 16.dp + LocalBottomContentPadding.current),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = modifier.fillMaxSize(),
@@ -198,16 +201,16 @@ fun HomeTab(
 
 @Composable
 private fun PlaylistCard(playlist: PlaylistSummary, onClick: () -> Unit) {
-    Column(
+    CaptionCard(
+        title = if (playlist.isFavorites) stringResource(R.string.playlist_favorites) else playlist.name,
+        detail = pluralStringResource(R.plurals.playlist_songs, playlist.songCount, playlist.songCount),
         modifier = Modifier.width(RecentCardWidth).clickable(onClick = onClick),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
+        artModifier = Modifier.size(RecentCardWidth),
+    ) { art ->
         if (playlist.isFavorites) {
             Box(
-                modifier = Modifier
-                    .size(RecentCardWidth)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer),
+                // Rounded like the other covers (Artwork's 12dp).
+                modifier = art.background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Icons.Filled.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(48.dp))
@@ -216,22 +219,11 @@ private fun PlaylistCard(playlist: PlaylistSummary, onClick: () -> Unit) {
             Artwork(
                 model = playlist.coverArtworkUri ?: playlist.coverUri?.let(::AudioArt),
                 fallback = Icons.AutoMirrored.Filled.QueueMusic,
-                modifier = Modifier.size(RecentCardWidth),
+                modifier = art,
                 cornerRadius = 12.dp,
                 iconSize = 48.dp,
             )
         }
-        Text(
-            if (playlist.isFavorites) stringResource(R.string.playlist_favorites) else playlist.name,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            pluralStringResource(R.plurals.playlist_songs, playlist.songCount, playlist.songCount),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
@@ -241,14 +233,21 @@ private fun NewPlaylistCard(onClick: () -> Unit) {
         modifier = Modifier.width(RecentCardWidth).clickable(onClick = onClick),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Box(
+        // Glass on: a glass tile; off: an outlined one.
+        GlassSurface(
+            shape = RoundedCornerShape(12.dp),
+            fallbackColor = Color.Transparent,
             modifier = Modifier
                 .size(RecentCardWidth)
-                .clip(RoundedCornerShape(12.dp))
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp)),
-            contentAlignment = Alignment.Center,
+                .then(
+                    if (LocalGlassEnabled.current) Modifier
+                    else Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp)),
+                ),
+            role = null,
         ) {
-            Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp))
+            Box(contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp))
+            }
         }
         Text(stringResource(R.string.playlist_new), style = MaterialTheme.typography.bodyMedium, maxLines = 2)
     }
@@ -281,14 +280,20 @@ private fun PermissionCard(permission: String, onResult: () -> Unit) {
             deniedForGood = true
         }
     }
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+    GlassSurface(
+        shape = RoundedCornerShape(12.dp),
+        fallbackColor = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = if (LocalGlassEnabled.current) Color.Unspecified else MaterialTheme.colorScheme.onSecondaryContainer,
+        role = null,
+    ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.LibraryMusic, contentDescription = null)
                 Text(stringResource(R.string.home_permission_title), style = MaterialTheme.typography.titleSmall)
             }
             Text(stringResource(R.string.home_permission_text), style = MaterialTheme.typography.bodyMedium)
-            FilledTonalButton(
+            AppButton(
+                kind = ButtonKind.TONAL,
                 onClick = {
                     if (deniedForGood) {
                         context.startActivity(
@@ -312,7 +317,9 @@ private fun PermissionCard(permission: String, onResult: () -> Unit) {
 private fun RecentCard(item: DownloadEntity, onClick: () -> Unit, onPlayNext: () -> Unit, onAddToQueue: () -> Unit) {
     var menuOpen by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
-    Column(
+    CaptionCard(
+        title = item.title ?: item.sourceUrl,
+        detail = item.type.extension.uppercase(),
         modifier = Modifier
             .width(RecentCardWidth)
             .combinedClickable(
@@ -323,10 +330,8 @@ private fun RecentCard(item: DownloadEntity, onClick: () -> Unit, onPlayNext: ()
                     menuOpen = true
                 },
             ),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Box {
-            MediaThumbnail(item, Modifier.size(RecentCardWidth), cornerRadius = 12.dp, iconSize = 40.dp)
+        artModifier = Modifier.size(RecentCardWidth),
+        overlay = {
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.queue_play_next)) },
@@ -345,18 +350,9 @@ private fun RecentCard(item: DownloadEntity, onClick: () -> Unit, onPlayNext: ()
                     },
                 )
             }
-        }
-        Text(
-            item.title ?: item.sourceUrl,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            item.type.extension.uppercase(),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        },
+    ) { art ->
+        MediaThumbnail(item, art, cornerRadius = 12.dp, iconSize = 40.dp)
     }
 }
 
@@ -364,22 +360,43 @@ private val RecentCardWidth = 140.dp
 
 @Composable
 private fun FolderCard(folder: DeviceFolder, onClick: () -> Unit, fallback: ImageVector = Icons.Filled.Folder) {
-    Column(
+    CaptionCard(
+        title = folder.name,
+        detail = pluralStringResource(R.plurals.home_tracks, folder.trackCount, folder.trackCount),
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
+        artModifier = Modifier.fillMaxWidth().aspectRatio(1f),
+    ) { art ->
         Artwork(
             model = AudioArt(folder.cover.uri),
             fallback = fallback,
-            modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+            modifier = art,
             cornerRadius = 12.dp,
             iconSize = 48.dp,
         )
-        Text(folder.name, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(
-            pluralStringResource(R.plurals.home_tracks, folder.trackCount, folder.trackCount),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    }
+}
+
+/**
+ * A Home card: cover art with a title and a detail line under it, glass on or off.
+ *
+ * @param artModifier the art's size; [art] gets a modifier to fill it.
+ * @param overlay drawn over the art, e.g. a menu anchored to it.
+ */
+@Composable
+private fun CaptionCard(
+    title: String,
+    detail: String,
+    modifier: Modifier,
+    artModifier: Modifier,
+    overlay: @Composable BoxScope.() -> Unit = {},
+    art: @Composable (Modifier) -> Unit,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Box {
+            art(artModifier)
+            overlay()
+        }
+        Text(title, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(detail, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

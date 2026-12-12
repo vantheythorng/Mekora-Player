@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.kwan.multidownloader.R
 import com.kwan.multidownloader.ui.components.LocalBottomContentPadding
+import com.kwan.multidownloader.ui.components.LocalTopContentPadding
 import com.kwan.multidownloader.ui.components.dropUnlessResumed
 
 /** One bundled component: [licence] is the SPDX-style name, [url] its project or licence page. */
@@ -44,7 +45,7 @@ private val components = listOf(
 @Composable
 fun LicencesScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    LazyColumn(modifier = modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomContentPadding.current)) {
+    LazyColumn(modifier = modifier.fillMaxSize(), contentPadding = PaddingValues(top = LocalTopContentPadding.current, bottom = LocalBottomContentPadding.current)) {
         item {
             Text(
                 stringResource(R.string.licences_intro),

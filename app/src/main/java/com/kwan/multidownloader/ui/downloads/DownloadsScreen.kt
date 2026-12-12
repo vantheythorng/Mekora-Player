@@ -70,7 +70,10 @@ import com.kwan.multidownloader.domain.MediaType
 import com.kwan.multidownloader.domain.Status
 import com.kwan.multidownloader.share.ShareIntents
 import com.kwan.multidownloader.ui.components.LocalBottomContentPadding
+import com.kwan.multidownloader.ui.components.LocalGlassEnabled
+import com.kwan.multidownloader.ui.components.LocalTopContentPadding
 import com.kwan.multidownloader.ui.components.MediaThumbnail
+import com.kwan.multidownloader.ui.components.TopBarOverContent
 import com.kwan.multidownloader.ui.components.animatedTopBarColor
 import com.kwan.multidownloader.ui.components.dropUnlessResumed
 import com.kwan.multidownloader.ui.components.errorText
@@ -107,65 +110,81 @@ fun DownloadsScreen(
     val scrolled by remember { derivedStateOf { listState.canScrollBackward } }
     val topColor = animatedTopBarColor(scrolled && items.isNotEmpty())
 
-    Column(modifier = modifier.fillMaxSize()) {
-        // The app has no shared top bar here: search, or the selection bar while selecting. Drawn behind
-        // the status bar, which the app's Scaffold leaves to this screen.
-        Column(
-            modifier = Modifier
-                .background(if (selecting) MaterialTheme.colorScheme.secondaryContainer else topColor)
-                .windowInsetsPadding(TopAppBarDefaults.windowInsets),
-        ) {
-            if (!selecting) {
-                DownloadsSearchBar(
-                    onQueryChange = viewModel::setQuery,
-                    results = searchResults,
-                    scrolled = scrolled && items.isNotEmpty(),
-                    actions = { TypeFilterMenu(selected = typeFilter, onSelect = viewModel::setTypeFilter) },
-                ) { item ->
-                    // Selection is a Completed-tab mode, so results only get the row actions.
-                    DownloadRow(
-                        item,
-                        rowActions(item, viewModel, context, onAddToQueue = { onAddToQueue(listOf(it)) }, onPlayNext = { onPlayNext(listOf(it)) }),
-                        selected = null,
-                        onClick = { if (item.isPlayable) onPlay(item) },
-                        onLongClick = {},
-                    )
-                    HorizontalDivider()
-                }
-            } else {
-                SelectionBar(
-                    count = selection.size,
-                    onClear = viewModel::clearSelection,
-                    onShare = {
-                        val files = items.filter { it.id in selection }.mapNotNull { item ->
-                            item.contentUri?.let { it.toUri() to (item.mimeType ?: item.type.mimeType) }
+    val glass = LocalGlassEnabled.current
+    // Glass: the list scrolls under the search bar and tabs, which are glass over it.
+    TopBarOverContent(
+        modifier = modifier.fillMaxSize(),
+        top = {
+            Column {
+                // The app has no shared top bar here: search, or the selection bar while selecting. Drawn behind
+                // the status bar, which the app's Scaffold leaves to this screen.
+                Column(
+                    modifier = Modifier
+                        .background(
+                            when {
+                                selecting -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (glass) 0.6f else 1f)
+                                glass -> Color.Transparent
+                                else -> topColor
+                            },
+                        )
+                        .windowInsetsPadding(TopAppBarDefaults.windowInsets),
+                ) {
+                    if (!selecting) {
+                        DownloadsSearchBar(
+                            onQueryChange = viewModel::setQuery,
+                            results = searchResults,
+                            scrolled = scrolled && items.isNotEmpty(),
+                            actions = { TypeFilterMenu(selected = typeFilter, onSelect = viewModel::setTypeFilter) },
+                        ) { item ->
+                            // Selection is a Completed-tab mode, so results only get the row actions.
+                            DownloadRow(
+                                item,
+                                rowActions(item, viewModel, context, onAddToQueue = { onAddToQueue(listOf(it)) }, onPlayNext = { onPlayNext(listOf(it)) }),
+                                selected = null,
+                                onClick = { if (item.isPlayable) onPlay(item) },
+                                onLongClick = {},
+                            )
+                            HorizontalDivider()
                         }
-                        context.startSafely(ShareIntents.shareMultiple(files))
-                    }.dropUnlessResumed(),
-                    onAddToQueue = {
-                        onAddToQueue(items.filter { it.id in selection })
-                        viewModel.clearSelection()
-                    },
-                    onDelete = viewModel::deleteSelected,
-                )
+                    } else {
+                        SelectionBar(
+                            count = selection.size,
+                            onClear = viewModel::clearSelection,
+                            onShare = {
+                                val files = items.filter { it.id in selection }.mapNotNull { item ->
+                                    item.contentUri?.let { it.toUri() to (item.mimeType ?: item.type.mimeType) }
+                                }
+                                context.startSafely(ShareIntents.shareMultiple(files))
+                            }.dropUnlessResumed(),
+                            onAddToQueue = {
+                                onAddToQueue(items.filter { it.id in selection })
+                                viewModel.clearSelection()
+                            },
+                            onDelete = viewModel::deleteSelected,
+                        )
+                    }
+                }
+                PrimaryTabRow(selectedTabIndex = selected.ordinal, containerColor = if (glass) Color.Transparent else topColor) {
+                    DownloadsTab.entries.forEach { tab ->
+                        Tab(
+                            selected = tab == selected,
+                            onClick = { viewModel.selectTab(tab) },
+                            text = { Text(stringResource(tab.titleRes)) },
+                        )
+                    }
+                }
             }
-        }
-        PrimaryTabRow(selectedTabIndex = selected.ordinal, containerColor = topColor) {
-            DownloadsTab.entries.forEach { tab ->
-                Tab(
-                    selected = tab == selected,
-                    onClick = { viewModel.selectTab(tab) },
-                    text = { Text(stringResource(tab.titleRes)) },
-                )
-            }
-        }
+        },
+    ) {
         if (items.isEmpty()) {
-            EmptyTab(selected, filtered = hidesSome)
+            Box(modifier = Modifier.padding(top = LocalTopContentPadding.current)) {
+                EmptyTab(selected, filtered = hidesSome)
+            }
         } else {
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = LocalBottomContentPadding.current),
+                contentPadding = PaddingValues(top = LocalTopContentPadding.current, bottom = LocalBottomContentPadding.current),
             ) {
                 items(items, key = { it.id }) { item ->
                     // Only finished files can be multi-selected (long-press to start).

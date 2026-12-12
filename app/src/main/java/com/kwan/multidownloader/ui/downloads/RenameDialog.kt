@@ -1,11 +1,10 @@
 package com.kwan.multidownloader.ui.downloads
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -20,12 +19,13 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.foundation.layout.fillMaxWidth
 import com.kwan.multidownloader.R
 import com.kwan.multidownloader.data.RenameResult
+import com.kwan.multidownloader.ui.components.AppAlertDialog
+import com.kwan.multidownloader.ui.components.DialogAction
 
 /** Edits a finished download's file name; the extension stays as it is. */
 @Composable
@@ -43,7 +43,7 @@ fun RenameDialog(
 
     LaunchedEffect(Unit) { focus.requestFocus() }
 
-    AlertDialog(
+    AppAlertDialog(
         // Only Cancel or Save closes it, not a tap outside or Back.
         onDismissRequest = {},
         properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
@@ -68,12 +68,8 @@ fun RenameDialog(
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
             )
         },
-        confirmButton = {
-            TextButton(onClick = { onConfirm(value.text) }, enabled = canSave) { Text(stringResource(R.string.rename_save)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
-        },
+        confirm = DialogAction(stringResource(R.string.rename_save), { onConfirm(value.text) }, enabled = canSave),
+        dismiss = DialogAction(stringResource(R.string.action_cancel), onDismiss),
     )
 }
 

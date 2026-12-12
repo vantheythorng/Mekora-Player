@@ -15,14 +15,19 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
@@ -63,6 +68,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -86,6 +92,7 @@ import com.kwan.multidownloader.data.settings.SettingsRepository
 import com.kwan.multidownloader.playback.PlayableMedia
 import com.kwan.multidownloader.playback.toPlayable
 import com.kwan.multidownloader.ui.components.AppTopBar
+import com.kwan.multidownloader.ui.components.BottomEdgeBlur
 import com.kwan.multidownloader.ui.components.CompactNavigationBar
 import com.kwan.multidownloader.ui.components.CompactNavigationBarItem
 import com.kwan.multidownloader.ui.components.FirstRunNotice
@@ -96,6 +103,8 @@ import com.kwan.multidownloader.ui.components.FloatingNavigationBar
 import com.kwan.multidownloader.ui.components.FloatingNavigationBarItem
 import com.kwan.multidownloader.ui.components.LocalBottomBarStyle
 import com.kwan.multidownloader.ui.components.LocalBottomContentPadding
+import com.kwan.multidownloader.ui.components.LocalTopContentPadding
+import com.kwan.multidownloader.ui.components.ProvideGlass
 import com.kwan.multidownloader.ui.components.dropUnlessResumed
 import com.kwan.multidownloader.ui.downloads.DownloadDialogs
 import com.kwan.multidownloader.ui.downloads.DownloadsScreen
@@ -112,10 +121,13 @@ import com.kwan.multidownloader.ui.language.AppLanguage
 import com.kwan.multidownloader.ui.player.FullScreenPlayer
 import com.kwan.multidownloader.ui.player.MiniPlayer
 import com.kwan.multidownloader.ui.player.PlayerViewModel
+import com.kwan.multidownloader.ui.settings.GlassScreen
 import com.kwan.multidownloader.ui.settings.LicencesScreen
 import com.kwan.multidownloader.ui.settings.SettingsScreen
 import com.kwan.multidownloader.ui.theme.AppTheme
 import com.kwan.multidownloader.ui.theme.softTint
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -156,6 +168,10 @@ object SettingsRoute
 /** Opened from Settings → About; not a bottom-bar tab. */
 @Serializable
 object LicencesRoute
+
+/** Opened from Settings → Appearance; the Settings tab stays selected. */
+@Serializable
+object GlassRoute
 
 private data class TopLevelRoute(val route: Any, val labelRes: Int, val icon: ImageVector, val titleRes: Int = labelRes)
 
@@ -240,7 +256,7 @@ private fun AppRoot(
 ) {
     val navController = rememberNavController()
     val settings by settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
-    val barStyle = settings?.bottomBarStyle ?: Settings().bottomBarStyle
+    val barStyle = (settings ?: Settings()).shownBottomBar
     val floating = barStyle == BottomBarStyle.FLOATING
     // Height of what floats over the content's bottom edge (Floating bar, mini player, their margins
     // and the system navigation bar), less the keyboard that covers them when it's open.
@@ -251,6 +267,7 @@ private fun AppRoot(
     val backStackEntry = navController.currentBackStackEntryAsState().value
     val destination = backStackEntry?.destination
     val onLicences = destination?.hasRoute(LicencesRoute::class) == true
+    val onGlass = destination?.hasRoute(GlassRoute::class) == true
     val onLibrary = destination?.hasRoute(LibraryRoute::class) == true
     val onPlaylist = destination?.hasRoute(PlaylistRoute::class) == true
     // The shared top bar's scroll state, one per screen and kept while it's on the back stack, so going
@@ -263,10 +280,11 @@ private fun AppRoot(
     val folder = backStackEntry?.takeIf { destination?.hasRoute(FolderRoute::class) == true }?.toRoute<FolderRoute>()
     // Screens opened from a tab get a back arrow: Licences (from Settings) and a folder (from Home).
     val onDownloadedTracks = destination?.hasRoute(DownloadedTracksRoute::class) == true
-    val nested = onLicences || folder != null || onDownloadedTracks
+    val nested = onLicences || onGlass || folder != null || onDownloadedTracks
     val title = folder?.name ?: stringResource(
         when {
             onLicences -> R.string.licences_title
+            onGlass -> R.string.settings_glass
             onDownloadedTracks -> R.string.home_all_downloads
             else -> current.titleRes
         },
@@ -310,6 +328,14 @@ private fun AppRoot(
         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     }
 
+    // What the floating glass (bottom bar, mini player) bends: the screen content, recorded by the NavHost.
+    val appBackdrop = rememberHazeState()
+    CompositionLocalProvider(
+        LocalBottomBarStyle provides barStyle,
+        LocalBottomContentPadding provides if (floating) bottomContentPadding + 8.dp else 0.dp,
+    ) {
+    ProvideGlass(settings?.glass ?: Settings().glass, appBackdrop) {
+    // Inside the glass provider, so the Clip sheet and the dialogs are glass too.
     DownloadDialogs(downloadsViewModel)
 
     // First launch: personal-use / copyright notice before anything else (settings loaded, not yet accepted).
@@ -318,10 +344,6 @@ private fun AppRoot(
         FirstRunNotice(onAccept = { scope.launch { settingsRepository.update { it.copy(noticeAccepted = true) } } })
     }
 
-    CompositionLocalProvider(
-        LocalBottomBarStyle provides barStyle,
-        LocalBottomContentPadding provides if (floating) bottomContentPadding + 8.dp else 0.dp,
-    ) {
     Box(modifier = Modifier.fillMaxSize()) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -369,17 +391,36 @@ private fun AppRoot(
             }
         },
     ) { innerPadding ->
+        // Glass: the content runs under the shared top bar, which bends it; each screen starts its
+        // scrolling content the bar's height lower (LocalTopContentPadding) so nothing starts hidden.
+        val underTopBar = settings?.glass?.enabled == true
+        val layoutDirection = LocalLayoutDirection.current
+        val navPadding = if (underTopBar) {
+            PaddingValues(
+                start = innerPadding.calculateStartPadding(layoutDirection),
+                end = innerPadding.calculateEndPadding(layoutDirection),
+                bottom = innerPadding.calculateBottomPadding(),
+            )
+        } else {
+            innerPadding
+        }
+        CompositionLocalProvider(
+            LocalTopContentPadding provides if (underTopBar) innerPadding.calculateTopPadding() else 0.dp,
+        ) {
         NavHost(
             navController = navController,
             startDestination = HomeGraph,
             // Consume what the bars already cover, so the keyboard only adds the part above them:
             // a scrolling screen then shrinks to fit and can bring its focused field into view.
             modifier = Modifier
-                .padding(innerPadding)
+                .padding(navPadding)
                 .consumeWindowInsets(innerPadding)
                 .imePadding()
                 // Every screen's scrolling reaches the shared top bar from here, so none needs wiring.
-                .nestedScroll(topBarScroll.nestedScrollConnection),
+                .nestedScroll(topBarScroll.nestedScrollConnection)
+                // Recorded with the page colour under it, so glass over it bends the screen as seen.
+                .hazeSource(appBackdrop)
+                .background(MaterialTheme.colorScheme.surface),
         ) {
             navigation<HomeGraph>(startDestination = HomeRoute) {
                 composable<HomeRoute> {
@@ -444,16 +485,36 @@ private fun AppRoot(
                 )
             }
             composable<SettingsRoute> {
-                SettingsScreen(onOpenLicences = { navController.navigate(LicencesRoute) })
+                SettingsScreen(
+                    onOpenLicences = { navController.navigate(LicencesRoute) },
+                    onOpenGlass = { navController.navigate(GlassRoute) },
+                )
+            }
+            composable<GlassRoute> {
+                GlassScreen()
             }
             composable<LicencesRoute> {
                 LicencesScreen()
             }
         }
+        }
     }
 
     if (floating) {
         val playing = nowPlaying
+        // Glass on or off: a blur along the screen's bottom edge, under the bar (its margin and the
+        // system navigation bar), fading out by the bar's bottom edge; nothing behind the bar itself.
+        val bottomInset = with(density) {
+            WindowInsets.systemBars.union(WindowInsets.displayCutout).getBottom(density).toDp()
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .height(bottomInset + FloatingBarBottomMargin),
+        ) {
+            BottomEdgeBlur(appBackdrop)
+        }
         // Mini player and tab bar float together over the content, 16dp in from the sides (the mini
         // player pads itself 8dp, the bar gets the other 8dp here) and 12dp above the system bars.
         Column(
@@ -490,6 +551,8 @@ private fun AppRoot(
     ) {
         val playing = nowPlaying ?: return@AnimatedVisibility
         FullScreenPlayer(
+            // Recorded above the screen, so a glass sheet opened from the player bends the player.
+            modifier = Modifier.hazeSource(appBackdrop, zIndex = 1f),
             nowPlaying = playing,
             player = player,
             position = playerViewModel::position,
@@ -519,13 +582,16 @@ private fun AppRoot(
     }
     }
     }
+    }
 }
 
 @Composable
 private fun BottomBar(navController: NavHostController, modifier: Modifier = Modifier) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
-    fun isSelected(item: TopLevelRoute) = destination?.hierarchy?.any { it.hasRoute(item.route::class) } == true
+    // Glass is a Settings page, so the Settings tab stays selected on it.
+    fun isSelected(item: TopLevelRoute) = destination?.hierarchy?.any { it.hasRoute(item.route::class) } == true ||
+        (item.route == SettingsRoute && destination?.hasRoute(GlassRoute::class) == true)
 
     when (LocalBottomBarStyle.current) {
         BottomBarStyle.FLOATING -> FloatingNavigationBar(
