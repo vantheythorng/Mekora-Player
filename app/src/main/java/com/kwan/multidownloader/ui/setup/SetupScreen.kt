@@ -29,6 +29,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
@@ -46,6 +47,7 @@ import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -161,7 +163,12 @@ fun SetupScreen(settings: Settings, modifier: Modifier = Modifier, viewModel: Se
                     },
                     modifier = Modifier.weight(1f).height(52.dp),
                 ) {
-                    Text(stringResource(if (step == SetupStep.NOTICE) R.string.setup_start else R.string.setup_next))
+                    // One line: "Accept and start" (longer in Khmer) shrinks to fit the half-width button.
+                    Text(
+                        stringResource(if (step == SetupStep.NOTICE) R.string.setup_start else R.string.setup_next),
+                        maxLines = 1,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = LocalTextStyle.current.fontSize),
+                    )
                 }
             }
         }
