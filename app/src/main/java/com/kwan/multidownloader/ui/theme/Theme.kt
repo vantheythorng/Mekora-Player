@@ -95,7 +95,7 @@ private val DarkColorScheme = darkColorScheme(
 @Composable
 fun MultiDownloaderTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Wallpaper colours (Android 12+); off by default so the icon-derived scheme is used.
+    // Wallpaper colours (Android 12+); off by default so the Slate & Obsidian scheme is used.
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
@@ -118,7 +118,8 @@ fun MultiDownloaderTheme(
 
 /**
  * A softer [ColorScheme.secondaryContainer] for small tinted shapes: the back button, the selected
- * tab's pill and the Library filter circle. The full colour is too strong there; content on it
- * stays [ColorScheme.onSecondaryContainer].
+ * tab's pill and the Library filter circle; content on it stays [ColorScheme.onSecondaryContainer].
+ * 70%: greys have no hue to stand out with, so less than that disappears (about 1.3:1 on the
+ * light background, 1.5:1 on the dark one).
  */
-val ColorScheme.softTint: Color get() = secondaryContainer.copy(alpha = 0.4f).compositeOver(surface)
+val ColorScheme.softTint: Color get() = secondaryContainer.copy(alpha = 0.7f).compositeOver(surface)

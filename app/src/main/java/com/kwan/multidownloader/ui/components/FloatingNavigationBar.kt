@@ -32,7 +32,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -65,9 +64,9 @@ fun FloatingNavigationBar(
     content: @Composable RowScope.() -> Unit,
 ) {
     val barColor = NavigationBarDefaults.containerColor
-    // softTint is mixed for the plain page background and nearly vanishes on the bar's own tinted
-    // colour (about 1.1–1.2:1), so the capsule is mixed stronger, over the bar itself: about 1.5:1.
-    val indicatorColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f).compositeOver(barColor)
+    // softTint is mixed for the plain page background and nearly vanishes on the bar's own grey, so
+    // the capsule takes the full tone: about 1.3:1 against the bar in light, 1.7:1 in dark.
+    val indicatorColor = MaterialTheme.colorScheme.secondaryContainer
     Surface(
         shape = CircleShape,
         color = barColor,
