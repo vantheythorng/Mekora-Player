@@ -24,6 +24,23 @@ class CookieFileTest {
         assertTrue(parsed.text.startsWith(CookieFile.HEADER))
     }
 
+    @Test fun keeps_only_the_platforms_cookies() {
+        val parsed = CookieFile.parse(youtube, Platform.YOUTUBE) as CookieFile.Parsed.Valid
+        assertFalse(parsed.text.contains("example.com"))
+        assertTrue(parsed.text.contains("#HttpOnly_.youtube.com"))
+        assertEquals(3, CookieFile.count(parsed.text))
+    }
+
+    @Test fun re_parsing_a_kept_file_changes_nothing() {
+        val once = CookieFile.parse(youtube, Platform.YOUTUBE) as CookieFile.Parsed.Valid
+        assertEquals(once, CookieFile.parse(once.text, Platform.YOUTUBE))
+    }
+
+    @Test fun lookalike_domains_are_not_the_platform() {
+        val text = ".notyoutube.com\tTRUE\t/\tTRUE\t1893456000\tSID\tx"
+        assertEquals(CookieFile.Parsed.NoCookiesForPlatform, CookieFile.parse(text, Platform.YOUTUBE))
+    }
+
     @Test fun youtube_music_uses_youtube_domains() {
         assertTrue(CookieFile.parse(youtube, Platform.YT_MUSIC) is CookieFile.Parsed.Valid)
     }

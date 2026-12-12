@@ -63,6 +63,12 @@
     <string name="settings_cookies_too_large">That file is too large to be a cookies.txt</string>
     <string name="settings_cookies_unreadable">Couldn\'t read that file</string>
     <string name="settings_cookies_removed">Cookies removed</string>
+    <string name="settings_cookies_warning_title">Before you import cookies</string>
+    <string name="settings_cookies_warning_access">Cookies are your login. Anyone who has them can use your %1$s account without your password.</string>
+    <string name="settings_cookies_warning_only_site">Only the %1$s cookies are kept, on this phone. Other sites\' cookies in the file are thrown away.</string>
+    <string name="settings_cookies_warning_delete_file">The exported file still holds the logins for every site in your browser. Delete it after importing, and never share it.</string>
+    <string name="settings_cookies_warning_account">Sites can limit or block accounts used to download. A second account is safer than your main one.</string>
+    <string name="settings_cookies_warning_continue">Choose file</string>
 
     <string name="settings_ytdlp">Downloader</string>
     <string name="settings_ytdlp_update_now">Update now</string>
@@ -160,7 +166,7 @@
     <string name="error_unavailable">This video is unavailable or was removed.</string>
     <string name="error_link_not_found">Link not found. It may have been deleted.</string>
     <string name="error_rate_limited">The site is limiting downloads. Try again in a few minutes.</string>
-    <string name="error_login_required">This post needs a login. Mekora Player can only download public posts.</string>
+    <string name="error_login_required">This post needs a login. Import cookies in Settings → Login cookies, then tap Retry.</string>
     <string name="error_no_video">This post has only photos. Mekora Player can only download video and audio.</string>
     <string name="error_network">No connection. Check your internet and tap Retry.</string>
     <string name="error_extractor_outdated">Extractor outdated, update yt-dlp in Settings → Update now, then tap Retry.</string>

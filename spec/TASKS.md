@@ -94,7 +94,7 @@ Spec: https://claude.ai/artifact/JxGqX7zoGuVu1VWU1jNfxu
     - Check runs daily (not weekly) and can be turned off; update-and-retry on "extractor outdated" always runs
 - [x] ~~**Cookies import per platform** - Netscape `cookies.txt`, app-private storage only~~ (2026-10-28)
     - Validated on import, excluded from backups; not yet tried with real login cookies on a private post
-    - Hidden 2026-10-30 (`CookieStore.ENABLED`): import kept every site's cookies from a browser export. Re-enable after keeping only the platform's domains and warning before import
+    - Hidden 2026-10-30: import kept every site's cookies from a browser export. Back 2026-12-12: import keeps only the platform's domains (older files are trimmed on first use) and a warning comes before every import
 - [x] ~~**Wi-Fi only + concurrency limits** - WorkManager constraints~~ (2026-10-28)
     - Wi-Fi only also re-queues downloads that haven't started; not tested on mobile data
 

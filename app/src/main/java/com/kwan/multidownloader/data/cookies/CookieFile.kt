@@ -5,7 +5,6 @@ import com.kwan.multidownloader.domain.Platform
 /** Validates and normalises a Netscape `cookies.txt` (the format yt-dlp's `--cookies` reads). */
 object CookieFile {
     const val HEADER = "# Netscape HTTP Cookie File"
-    private val HEADERS = listOf(HEADER, "# HTTP Cookie File")
     private const val HTTP_ONLY_PREFIX = "#HttpOnly_"
 
     /** Domains whose cookies a platform needs; YouTube logins live on google.com too. */
@@ -20,26 +19,24 @@ object CookieFile {
     }
 
     sealed interface Parsed {
-        /** [text] is ready for yt-dlp: LF line endings and the header it expects. */
+        /** [text] is ready for yt-dlp: the header it expects, then only the platform's cookies. */
         data class Valid(val text: String, val cookieCount: Int) : Parsed
         data object NotNetscape : Parsed
         data object NoCookiesForPlatform : Parsed
     }
 
+    /**
+     * Keeps only [platform]'s cookies. A browser export holds every site the person is logged in to
+     * (bank, email…), and none of that may be stored or handed to yt-dlp.
+     */
     fun parse(raw: String, platform: Platform): Parsed {
         val lines = raw.replace("\r\n", "\n").replace('\r', '\n').lines()
-        val cookieDomains = lines.mapNotNull(::cookieDomain)
-        if (cookieDomains.isEmpty()) return Parsed.NotNetscape
+        val cookies = lines.mapNotNull { line -> cookieDomain(line)?.let { line to it } }
+        if (cookies.isEmpty()) return Parsed.NotNetscape
         val wanted = domainsFor(platform)
-        val matching = cookieDomains.count { domain -> wanted.any { domain == it || domain.endsWith(".$it") } }
-        if (matching == 0) return Parsed.NoCookiesForPlatform
-        val body = lines.dropWhile { it.isBlank() }
-        val text = if (body.firstOrNull()?.let { first -> HEADERS.any { first.startsWith(it) } } == true) {
-            body.joinToString("\n")
-        } else {
-            (listOf(HEADER, "") + body).joinToString("\n")
-        }
-        return Parsed.Valid(text.trimEnd() + "\n", matching)
+        val matching = cookies.filter { (_, domain) -> wanted.any { domain == it || domain.endsWith(".$it") } }.map { it.first }
+        if (matching.isEmpty()) return Parsed.NoCookiesForPlatform
+        return Parsed.Valid((listOf(HEADER, "") + matching).joinToString("\n") + "\n", matching.size)
     }
 
     /** Counts cookies already stored for display; the file was validated on import. */

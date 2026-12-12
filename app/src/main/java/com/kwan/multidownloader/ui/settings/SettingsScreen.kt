@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -64,7 +65,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kwan.multidownloader.BuildConfig
 import com.kwan.multidownloader.R
-import com.kwan.multidownloader.data.cookies.CookieStore
 import com.kwan.multidownloader.data.settings.FileNameStyle
 import com.kwan.multidownloader.data.settings.SaveLocation
 import com.kwan.multidownloader.data.settings.Settings
@@ -104,7 +104,7 @@ fun SettingsScreen(
     ) {
         DownloadSection(settings, viewModel)
         SharingSection(settings, viewModel)
-        if (CookieStore.ENABLED) CookiesSection(viewModel)
+        CookiesSection(viewModel)
         ExtractorSection(settings, viewModel)
         SectionHeader(R.string.settings_background)
         BatteryUsageRow()
@@ -214,7 +214,8 @@ private fun SharingSection(settings: Settings, viewModel: SettingsViewModel) {
 @Composable
 private fun CookiesSection(viewModel: SettingsViewModel) {
     val counts by viewModel.cookieCounts.collectAsStateWithLifecycle()
-    // Which platform the file picker was opened for; survives the picker recreating the activity.
+    // Which platform the warning, then the file picker, is open for; survives the picker recreating the activity.
+    var warningFor by rememberSaveable { mutableStateOf<Platform?>(null) }
     var pickingFor by rememberSaveable { mutableStateOf<Platform?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val platform = pickingFor
@@ -246,13 +247,45 @@ private fun CookiesSection(viewModel: SettingsViewModel) {
                     }
                 }
             },
-            modifier = Modifier.clickable {
+            modifier = Modifier.clickable { warningFor = platform },
+        )
+    }
+
+    warningFor?.let { platform ->
+        CookieWarningDialog(
+            platform = platform,
+            onContinue = {
+                warningFor = null
                 pickingFor = platform
                 // Exported cookies.txt files often have no text/plain type, so allow any file.
                 picker.launch(arrayOf("text/plain", "*/*"))
             },
+            onDismiss = { warningFor = null },
         )
     }
+}
+
+/** Shown before every import: what a cookies file gives away, and what the app keeps of it. */
+@Composable
+private fun CookieWarningDialog(platform: Platform, onContinue: () -> Unit, onDismiss: () -> Unit) {
+    val site = if (platform == Platform.YOUTUBE) stringResource(R.string.settings_cookies_youtube) else platform.displayName
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Filled.Warning, contentDescription = null) },
+        title = { Text(stringResource(R.string.settings_cookies_warning_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(
+                    stringResource(R.string.settings_cookies_warning_access, site),
+                    stringResource(R.string.settings_cookies_warning_only_site, site),
+                    stringResource(R.string.settings_cookies_warning_delete_file),
+                    stringResource(R.string.settings_cookies_warning_account),
+                ).forEach { Text("• $it") }
+            }
+        },
+        confirmButton = { TextButton(onClick = onContinue) { Text(stringResource(R.string.settings_cookies_warning_continue)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
 }
 
 @Composable
@@ -328,10 +361,10 @@ private fun PrivacySection() {
         headlineContent = { Text(stringResource(R.string.settings_privacy_title)) },
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
-                listOfNotNull(
+                listOf(
                     R.string.settings_privacy_no_collection,
                     R.string.settings_privacy_local,
-                    R.string.settings_privacy_cookies.takeIf { CookieStore.ENABLED },
+                    R.string.settings_privacy_cookies,
                     R.string.settings_privacy_network,
                 ).forEach { Text("• " + stringResource(it)) }
             }

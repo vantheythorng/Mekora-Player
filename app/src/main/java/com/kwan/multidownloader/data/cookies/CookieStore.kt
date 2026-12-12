@@ -33,7 +33,26 @@ class CookieStore(private val context: Context) {
     }
 
     /** The file yt-dlp should get via `--cookies` for a link on [platform], if one was imported. */
-    fun fileFor(platform: Platform): File? = file(owner(platform)).takeIf { ENABLED && it.isFile }
+    fun fileFor(platform: Platform): File? {
+        trimOldImports
+        return file(owner(platform)).takeIf { it.isFile }
+    }
+
+    /**
+     * Files imported before import kept only the platform's cookies may hold every site's: trim them
+     * to the platform's once per process, before anything reads them, and drop any with none left.
+     */
+    private val trimOldImports: Unit by lazy {
+        platforms.forEach { platform ->
+            val target = file(platform)
+            if (!target.isFile) return@forEach
+            val text = target.readText()
+            when (val parsed = CookieFile.parse(text, platform)) {
+                is CookieFile.Parsed.Valid -> if (parsed.text != text) write(target, parsed.text)
+                else -> target.delete()
+            }
+        }
+    }
 
     suspend fun refresh() = withContext(Dispatchers.IO) {
         _counts.value = platforms.mapNotNull { platform ->
@@ -52,15 +71,7 @@ class CookieStore(private val context: Context) {
             CookieFile.Parsed.NotNetscape -> ImportResult.NotNetscape
             CookieFile.Parsed.NoCookiesForPlatform -> ImportResult.NoCookiesForPlatform
             is CookieFile.Parsed.Valid -> {
-                dir.mkdirs()
-                // Write then rename, so a running yt-dlp never reads a half-written file.
-                val target = file(owner(platform))
-                val temp = File(dir, "${target.name}.tmp")
-                temp.writeText(parsed.text)
-                if (!temp.renameTo(target)) {
-                    temp.delete()
-                    return@withContext ImportResult.Unreadable
-                }
+                if (!write(file(owner(platform)), parsed.text)) return@withContext ImportResult.Unreadable
                 refresh()
                 ImportResult.Imported(parsed.cookieCount)
             }
@@ -70,6 +81,14 @@ class CookieStore(private val context: Context) {
     suspend fun remove(platform: Platform) = withContext(Dispatchers.IO) {
         file(owner(platform)).delete()
         refresh()
+    }
+
+    /** Write then rename, so a running yt-dlp never reads a half-written file. */
+    private fun write(target: File, text: String): Boolean {
+        dir.mkdirs()
+        val temp = File(dir, "${target.name}.tmp")
+        temp.writeText(text)
+        return temp.renameTo(target).also { if (!it) temp.delete() }
     }
 
     private fun owner(platform: Platform): Platform = if (platform == Platform.YT_MUSIC) Platform.YOUTUBE else platform
@@ -88,8 +107,6 @@ class CookieStore(private val context: Context) {
     }
 
     companion object {
-        /** Hidden: import keeps every site's cookies from a browser export, not just the platform's. */
-        const val ENABLED = false
         const val DIR = "cookies"
         private const val MAX_BYTES = 1024 * 1024
     }
