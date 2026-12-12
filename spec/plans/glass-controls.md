@@ -4,7 +4,7 @@ Status: Planned, not started (2026-12-12).
 
 ## Context
 The user wants a glassy look on **controls**, not on the content:
-- the **bottom navigation** (tab bar);
+- the **bottom navigation**, in the **Floating** style only ([bottom-nav-styles.md](bottom-nav-styles.md)); Compact and Full size stay plain;
 - **buttons**;
 - the **folder cards** on Home;
 - **sliders**: the full-screen player's seek bar and the Clip audio range slider.
@@ -24,7 +24,7 @@ So for each surface:
 
 | Surface | Backdrop | Change needed |
 | --- | --- | --- |
-| Tab bar | The screen's content scrolling under it | Content must draw behind the tab bar (today it stops above it) |
+| Floating tab bar | The screen's content scrolling under it | None: the Floating style already draws content behind the bar |
 | Folder cards | The folder's own cover art | The name and track count move onto a glass panel over the bottom of the art |
 | Buttons | Whatever is behind each one | Only buttons over art or content get the full effect (see Buttons) |
 | Slider thumbs | The slider's own track under the thumb | A round glass thumb that bends the track beneath it; the track stays a plain bar |
@@ -47,13 +47,12 @@ The design must work on the fallback: no meaning may depend on refraction alone.
    - the app's glass styles, each `remember`ed (styles compare by identity): one based on `GlassStyle.regular` for surfaces with text (tab bar, buttons), one on `GlassStyle.clear` over photos (folder cards);
    - tint and `fallbackColor` from the theme, so light and dark both read well;
    - a `LocalHazeState` for the screen's content, provided from `MainActivity`.
-3. **Tab bar** (`MainActivity.kt`, `CompactNavigationBar.kt`, M3 `NavigationBar`):
-   - `rememberHazeState()` in `AppRoot`; `hazeSource` on the `NavHost`;
-   - the NavHost keeps its top padding but stops being padded at the bottom, so content passes under the tab bar;
-   - every scrolling screen adds the bar's height to its `contentPadding`, so its last row still scrolls clear: Home grid, Download, Library list, Settings, Licences, folder and track lists, Playlist. Pass the bottom padding down through a CompositionLocal rather than changing every signature;
-   - the tab bar's container becomes transparent, with `hazeGlass(input = HazeInput.Backdrop(state), style = …)`; its system-navigation inset area stays covered.
-   - Keep the keyboard fix from 2318b5e (consume the bars' padding, then `imePadding()`).
-   - **Floating bar's indicator** ([bottom-nav-styles.md](bottom-nav-styles.md)): the capsule behind the whole selected item (icon and label) becomes a glass lens over the bar. It's sized to the full item on purpose, so the lens is big enough to show refraction and shine; a pill behind the icon alone would be too small to read as glass. It keeps sliding between tabs; with glass off it stays the tinted capsule. Most of the content-behind-the-bar work above is already done by the Floating style.
+3. **Tab bar, Floating style only** (`MainActivity.kt`, `FloatingNavigationBar.kt`; decided 2026-12-12):
+   - Glass needs content behind the bar, which only the Floating style has. Compact and Full size sit below the content, with nothing to see through, so they get no glass, whatever the switch says.
+   - `rememberHazeState()` in `AppRoot`; `hazeSource` on the `NavHost`. Content already runs behind the Floating bar and every scrolling screen already leaves `LocalBottomContentPadding`, so nothing else moves.
+   - The Floating bar's container becomes transparent, with `hazeGlass(input = HazeInput.Backdrop(state), style = …)`, keeping its `CircleShape` and shadow.
+   - **Indicator:** the capsule behind the whole selected item (icon and label) becomes a glass lens over the bar. It's sized to the full item on purpose, so the lens is big enough to show refraction and shine; a pill behind the icon alone would be too small to read as glass. It keeps sliding between tabs; with glass off it stays the tinted capsule.
+   - The mini player floating above the bar: see open question 2.
 4. **Folder cards** (`HomeTab.kt`, `FolderCard`, and the Clips card):
    - `hazeSource` on the card's artwork, a glass panel over its bottom part holding the name and track count;
    - draw each card's glass on its own: no `hazeGlassContainer` (the docs measured containers as slower in scrolling grids).
@@ -63,7 +62,10 @@ The design must work on the fallback: no meaning may depend on refraction alone.
    - **Glass on top:** with glass on, the round thumb is a `hazeGlass` circle over the track (`hazeSource` on the track); with it off or on the fallback path, it's a solid round thumb in the theme's primary colour.
    - The thumb keeps the slider's touch target (48dp) and its pressed state; dragging must stay smooth while the seek bar updates many times a second.
 7. **Glass controls in Settings** (decided 2026-12-12: users control the effect), Settings → Appearance → **Glass**, its own screen opened from a row:
+   - **Glass is the app's default look** (decided 2026-12-12): a new install starts with glass on and the Floating bar ([bottom-nav-styles.md](bottom-nav-styles.md) defaults to Floating since then).
    - **Glass effects** switch (on by default). Off: every glass surface draws as a plain surface in its normal colour, and the slider thumb as a solid circle; no Haze modifier is applied at all.
+   - **Turning the switch on also switches the bottom bar to Floating**, the only style with a glass bar (decided 2026-12-12). It's one `update` (glass on + `bottomBarStyle = FLOATING`), so the bar changes as the switch flips, and the Bottom bar row's summary shows "Floating". Only the user's tap does this: a restart doesn't change the bar, and someone who picked Compact or Full size before glass shipped keeps it until they flip the switch. Turning glass off leaves the bar as it is.
+   - Afterwards the user can still pick Compact or Full size; glass then stays on everything else, and the Bottom bar dialog notes under those two "No glass: only the Floating bar has it".
    - **Style:** Frosted (`GlassStyle.regular`, the default) or Clear (`GlassStyle.clear`), as a `ChoiceRow` dialog.
    - **Sliders**, each with a reset to default:
      - Tint: how coloured the glass is (`tint` alpha, 0–30%);
@@ -82,6 +84,7 @@ The design must work on the fallback: no meaning may depend on refraction alone.
 - Light and dark theme, dynamic colour on and off.
 - Sliders: the round thumb with glass on and off; seeking while a track plays; both thumbs of the Clip range.
 - Glass settings: each slider changes the preview and the real surfaces live; the switch off leaves no glass anywhere; the choices survive a restart; Refraction is disabled on the S10+.
+- Turning glass on from Compact or Full size switches the bar to Floating; turning it off keeps Floating; picking Compact afterwards keeps glass on elsewhere with a plain bar.
 - Unit: `GlassSettings` round trip through DataStore, and its defaults.
 - Release build for performance, not debug.
 

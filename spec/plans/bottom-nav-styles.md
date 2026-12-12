@@ -49,11 +49,11 @@ The selected tab uses `softTint` (Theme.kt) in Full size and Floating, like toda
 - Light and dark theme, dynamic colour on and off.
 
 ## Relation to other plans
-- [glass-controls.md](glass-controls.md) puts glass on the bottom bar. The floating bar is the natural glass surface; build this plan first and the glass plan reuses its content-behind-the-bar work.
+- [glass-controls.md](glass-controls.md) puts glass on the bottom bar, **Floating style only**: turning the Glass effects switch on also switches the bar to Floating. Its content-behind-the-bar work is already done here.
 
 ## Decisions (2026-12-12)
 Built with the plan's suggestions, which the user can still change:
 1. **Top bars:** 64dp with Full size, 56dp with Compact and Floating (`topBarHeight()`).
 2. **Content behind the floating bar:** yes. With Floating, the Scaffold leaves out the bottom inset and each scrolling screen adds `LocalBottomContentPadding` (the measured height of the floating mini player + bar, less the keyboard, plus 8dp).
 3. **Floating bar labels:** icons with labels.
-4. **Default for new installs:** Compact, as before.
+4. **Default for new installs:** Floating (changed from Compact the same day: glass is the default look, and only the Floating bar gets glass). Anyone who saved a choice with the old switch keeps it.

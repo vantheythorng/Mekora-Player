@@ -30,13 +30,15 @@ enum class BottomBarStyle {
     companion object {
         /**
          * The saved style; before it existed, a "Compact top and bottom bars" switch (true = [COMPACT],
-         * false = [FULL]) chose the bar, so an update keeps that choice.
+         * false = [FULL]) chose the bar, so an update keeps that choice. Nothing saved: [FLOATING],
+         * the default look (it's the bar that gets glass).
          */
         fun from(saved: String?, legacyCompact: Boolean?): BottomBarStyle =
             saved?.let { name -> entries.firstOrNull { it.name == name } }
                 ?: when (legacyCompact) {
+                    true -> COMPACT
                     false -> FULL
-                    else -> COMPACT
+                    null -> FLOATING
                 }
     }
 }
@@ -62,7 +64,7 @@ data class Settings(
     /** Material You colours from the wallpaper (Android 12+); off by default so the app keeps its own colours. */
     val dynamicColor: Boolean = false,
     /** The bottom bar; top bars are 64dp with [BottomBarStyle.FULL] and 56dp otherwise. */
-    val bottomBarStyle: BottomBarStyle = BottomBarStyle.COMPACT,
+    val bottomBarStyle: BottomBarStyle = BottomBarStyle.FLOATING,
     /** The first-run "personal use, respect copyright" notice was acknowledged. */
     val noticeAccepted: Boolean = false,
 ) {

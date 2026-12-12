@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.dp
 import com.kwan.multidownloader.data.settings.BottomBarStyle
 
 /** The bottom bar setting, provided at the app root for the bars that follow it. */
-val LocalBottomBarStyle = staticCompositionLocalOf { BottomBarStyle.COMPACT }
+val LocalBottomBarStyle = staticCompositionLocalOf { BottomBarStyle.FLOATING }
 
 /**
  * Room a scrolling screen leaves after its last item, for whatever floats over its bottom edge (the
