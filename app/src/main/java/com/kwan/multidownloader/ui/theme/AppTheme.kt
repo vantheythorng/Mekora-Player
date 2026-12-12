@@ -21,9 +21,9 @@ fun AppTheme(
     settingsRepository: SettingsRepository = koinInject(),
     content: @Composable () -> Unit,
 ) {
-    // Null for the few ms before DataStore loads; follow the system meanwhile.
+    // Null for the few ms before DataStore loads; use the default theme meanwhile.
     val settings by settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
-    val dark = when (settings?.theme ?: ThemeMode.SYSTEM) {
+    val dark = when (settings?.theme ?: Settings().theme) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true

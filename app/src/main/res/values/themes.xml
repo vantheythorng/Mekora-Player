@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.MultiDownloader" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Dark, like the app's default theme, so a light phone doesn't flash white before the first frame. -->
+    <style name="Theme.MultiDownloader" parent="android:Theme.Material.NoActionBar" />
 
     <!-- MainActivity's launch theme: core-splashscreen shows the icon on API 29-30 too, then swaps in the app theme. -->
     <style name="Theme.MultiDownloader.Starting" parent="Theme.SplashScreen">

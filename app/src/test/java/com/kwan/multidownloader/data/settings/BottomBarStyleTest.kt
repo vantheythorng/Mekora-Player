@@ -14,13 +14,13 @@ class BottomBarStyleTest {
         assertEquals(BottomBarStyle.FULL, BottomBarStyle.from(null, legacyCompact = false))
     }
 
-    @Test fun nothing_saved_is_floating() {
-        assertEquals(BottomBarStyle.FLOATING, BottomBarStyle.from(null, legacyCompact = null))
+    @Test fun nothing_saved_is_full_size() {
+        assertEquals(BottomBarStyle.FULL, BottomBarStyle.from(null, legacyCompact = null))
         assertEquals(Settings().bottomBarStyle, BottomBarStyle.from(null, legacyCompact = null))
     }
 
     @Test fun an_unknown_name_falls_back_to_the_old_switch() {
         assertEquals(BottomBarStyle.FULL, BottomBarStyle.from("ROUND", legacyCompact = false))
-        assertEquals(BottomBarStyle.FLOATING, BottomBarStyle.from("ROUND", legacyCompact = null))
+        assertEquals(BottomBarStyle.FULL, BottomBarStyle.from("ROUND", legacyCompact = null))
     }
 }

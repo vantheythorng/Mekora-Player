@@ -56,4 +56,4 @@ Built with the plan's suggestions, which the user can still change:
 1. **Top bars:** 64dp with Full size, 56dp with Compact and Floating (`topBarHeight()`).
 2. **Content behind the floating bar:** yes. With Floating, the Scaffold leaves out the bottom inset and each scrolling screen adds `LocalBottomContentPadding` (the measured height of the floating mini player + bar, less the keyboard, plus 8dp).
 3. **Floating bar labels:** icons with labels.
-4. **Default for new installs:** Floating (changed from Compact the same day: glass is the default look, and only the Floating bar gets glass). Anyone who saved a choice with the old switch keeps it.
+4. **Default for new installs:** Full size (2026-12-12; it was briefly Floating while glass was the default look). The app's default look is dark, Full size bar, glass off, English. Anyone who saved a choice with the old switch keeps it.
