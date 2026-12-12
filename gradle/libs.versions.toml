@@ -1,5 +1,5 @@
 [versions]
-versionName = "1.0.3"
+versionName = "1.0.4"
 versionCode = "2026121201" #year month day number of build
 
 agp = "9.2.1"
