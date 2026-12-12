@@ -106,13 +106,15 @@ fun rowActions(
 
 /**
  * The ⋮ menu for a phone file, which the app never changes: Play next and Add to queue (when
- * given), Share, and Open with (not in the full-screen player, [inPlayer]).
+ * given), Share, Open with (not in the full-screen player, [inPlayer]) and Clip audio (when
+ * [onClip] is given; a clip is a new file, the original stays as it is).
  */
 fun mediaActions(
     media: PlayableMedia,
     context: Context,
     onAddToQueue: ((PlayableMedia) -> Unit)? = null,
     onPlayNext: ((PlayableMedia) -> Unit)? = null,
+    onClip: ((PlayableMedia) -> Unit)? = null,
     inPlayer: Boolean = false,
 ): List<RowAction> {
     val mimeType = media.mimeType ?: if (media.isVideo) "video/*" else "audio/*"
@@ -125,6 +127,7 @@ fun mediaActions(
         RowAction(Icons.AutoMirrored.Filled.OpenInNew, R.string.action_open_with) {
             context.startSafely(ShareIntents.open(media.uri.toUri(), mimeType))
         }.takeUnless { inPlayer },
+        onClip?.let { clip -> RowAction(Icons.Filled.ContentCut, R.string.action_clip) { clip(media) } },
     )
 }
 

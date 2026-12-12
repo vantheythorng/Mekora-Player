@@ -42,7 +42,8 @@ class FolderViewModel(
 
 /**
  * A phone folder: Play all, then its tracks. Tapping one plays the folder in order from there.
- * Its files are only played: the ⋮ menu has Add to queue, Share and Open with. Goes back by
+ * Its files are never changed: the ⋮ menu has Play next, Add to queue, Share, Open with and Clip
+ * audio ([onClip], which makes a new file). Goes back by
  * itself ([onEmpty]) if the folder ends up with nothing in it.
  */
 @Composable
@@ -51,6 +52,7 @@ fun FolderScreen(
     onPlay: (items: List<PlayableMedia>, startIndex: Int) -> Unit,
     onAddToQueue: (List<PlayableMedia>) -> Unit,
     onPlayNext: (List<PlayableMedia>) -> Unit,
+    onClip: (PlayableMedia) -> Unit,
     onEmpty: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FolderViewModel = koinViewModel { parametersOf(bucketId) },
@@ -71,7 +73,15 @@ fun FolderScreen(
     TrackList(
         tracks = loaded,
         onPlay = onPlay,
-        actionsFor = { media -> mediaActions(media, context, onAddToQueue = { onAddToQueue(listOf(it)) }, onPlayNext = { onPlayNext(listOf(it)) }) },
+        actionsFor = { media ->
+            mediaActions(
+                media,
+                context,
+                onAddToQueue = { onAddToQueue(listOf(it)) },
+                onPlayNext = { onPlayNext(listOf(it)) },
+                onClip = onClip,
+            )
+        },
         modifier = modifier,
     )
 }

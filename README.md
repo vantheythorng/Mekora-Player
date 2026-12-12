@@ -34,7 +34,7 @@ Share a link from any app, pick MP3 or video, and the file lands in your Music o
 
 ### Audio clips
 
-- Pick a range of a finished download and preview it, with the clip's start, end and play time.
+- Pick a range of a finished download, or of a song in your phone's music folders, and preview it, with the clip's start, end and play time.
 - **Send** it as an `.m4a` (not kept), or **Save** it to `Music/MekoraPlayer/Clips`.
 
 ### Player
@@ -51,7 +51,7 @@ Share a link from any app, pick MP3 or video, and the file lands in your Music o
 
 - **Recent downloads**: hold one for Play next or Add to queue. **See all** lists every download as a track list.
 - **Playlists**: Favorites, your own playlists and a "+ New playlist" card.
-- **Your phone's music folders** (MP3, M4A, AAC, FLAC, OGG, WAV) with their cover art, and saved Clips first. The app plays them but never changes them.
+- **Your phone's music folders** (MP3, M4A, AAC, FLAC, OGG, WAV) with their cover art, and saved Clips first. The app plays and clips them but never changes them.
 
 ### Playlists
 

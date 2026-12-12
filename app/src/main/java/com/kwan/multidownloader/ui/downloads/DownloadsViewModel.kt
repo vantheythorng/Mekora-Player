@@ -5,13 +5,15 @@ import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kwan.multidownloader.data.AudioClipper
-import com.kwan.multidownloader.data.MediaStoreSaver
 import com.kwan.multidownloader.data.DownloadRepository
+import com.kwan.multidownloader.data.MediaStoreSaver
 import com.kwan.multidownloader.data.RenameResult
 import com.kwan.multidownloader.data.db.DownloadEntity
 import com.kwan.multidownloader.domain.FileNames
 import com.kwan.multidownloader.domain.MediaType
 import com.kwan.multidownloader.domain.Status
+import com.kwan.multidownloader.playback.PlayableMedia
+import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -20,12 +22,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.io.File
 
 enum class DownloadsTab(val statuses: Set<Status>) {
     ACTIVE(Status.ACTIVE),
@@ -34,11 +35,23 @@ enum class DownloadsTab(val statuses: Set<Status>) {
 }
 
 /**
- * The open Clip audio sheet for [item]. [durationMs] is 0 until known; [progress] is non-null while
+ * What a clip is cut from: a finished download or a file on the phone. [label] names it on the
+ * sheet; [downloadId] is set for a download, whose saved file names the clip.
+ */
+data class ClipSource(
+    val uri: String,
+    val title: String?,
+    val label: String,
+    val hasVideo: Boolean,
+    val downloadId: String? = null,
+)
+
+/**
+ * The open Clip audio sheet for [source]. [durationMs] is 0 until known; [progress] is non-null while
  * the clip is being made; [failed] is set when the last try didn't work.
  */
 data class ClipState(
-    val item: DownloadEntity,
+    val source: ClipSource,
     val durationMs: Long,
     val startMs: Long,
     val endMs: Long,
@@ -195,9 +208,18 @@ class DownloadsViewModel(
     private var clipJob: Job? = null
 
     fun startClip(item: DownloadEntity) {
-        if (item.contentUri == null) return
-        val duration = (item.durationSec ?: 0) * 1000L
-        _clip.value = ClipState(item, duration, startMs = 0, endMs = minOf(duration, ClipState.DEFAULT_CLIP_MS))
+        val uri = item.contentUri ?: return
+        val source = ClipSource(uri, item.title, label = item.title ?: item.sourceUrl, hasVideo = item.type == MediaType.VIDEO_MP4, downloadId = item.id)
+        openClip(source, durationMs = (item.durationSec ?: 0) * 1000L)
+    }
+
+    /** A file on the phone, from a folder or the player. */
+    fun startClip(media: PlayableMedia) {
+        openClip(ClipSource(media.uri, media.title, label = media.title, hasVideo = media.isVideo), durationMs = media.durationMs ?: 0)
+    }
+
+    private fun openClip(source: ClipSource, durationMs: Long) {
+        _clip.value = ClipState(source, durationMs, startMs = 0, endMs = minOf(durationMs, ClipState.DEFAULT_CLIP_MS))
     }
 
     /** The player's exact length replaces the one from the site; the range stays inside it. */
@@ -225,7 +247,7 @@ class DownloadsViewModel(
     val clipSaved: Flow<String> = _clipSaved.receiveAsFlow()
 
     /** Makes the clip, then opens the share sheet for it. */
-    fun sendClip() = makeClip { state, file -> _clipReady.send(ClipReady(file, state.item.title)) }
+    fun sendClip() = makeClip { state, file -> _clipReady.send(ClipReady(file, state.source.title)) }
 
     /** Makes the clip and keeps it in Music/MekoraPlayer/Clips, named after the song and the range. */
     fun saveClip() = makeClip { state, file ->
@@ -236,17 +258,19 @@ class DownloadsViewModel(
 
     private fun makeClip(then: suspend (ClipState, File) -> Unit) {
         val state = _clip.value?.takeIf { it.canSend } ?: return
-        val uri = state.item.contentUri?.toUri() ?: return
+        val uri = state.source.uri.toUri()
         _clip.value = state.copy(progress = 0f, failed = false)
         clipJob = viewModelScope.launch {
             try {
-                // Same name as the saved file, as an .m4a; the title only if that file can't be read.
-                val name = repository.fileName(state.item.id)?.substringBeforeLast('.')?.takeIf { it.isNotBlank() }
+                // A download: same name as its saved file, as an .m4a. A phone file, or a download whose
+                // file can't be read: the title.
+                val name = state.source.downloadId?.let { repository.fileName(it) }
+                    ?.substringBeforeLast('.')?.takeIf { it.isNotBlank() }
                     ?.let { "$it.$CLIP_EXTENSION" }
-                    ?: FileNames.forTitle(state.item.title, fallback = "Clip", extension = CLIP_EXTENSION)
+                    ?: FileNames.forTitle(state.source.title, fallback = "Clip", extension = CLIP_EXTENSION)
                 val file = clipper.clip(
                     source = uri,
-                    hasVideo = state.item.type == MediaType.VIDEO_MP4,
+                    hasVideo = state.source.hasVideo,
                     startMs = state.startMs,
                     endMs = state.endMs,
                     name = name,
@@ -257,7 +281,7 @@ class DownloadsViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.w(TAG, "Clipping ${state.item.id} failed", e)
+                Log.w(TAG, "Clipping ${state.source.downloadId ?: "a phone file"} failed", e)
                 _clip.update { it?.copy(progress = null, failed = true) }
             }
         }

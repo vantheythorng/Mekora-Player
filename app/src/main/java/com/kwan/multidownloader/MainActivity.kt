@@ -455,6 +455,7 @@ private fun AppRoot(
                         onPlay = playerViewModel::play,
                         onAddToQueue = addToQueue,
                         onPlayNext = playNext,
+                        onClip = downloadsViewModel::startClip,
                         onEmpty = { navController.popBackStack() },
                     )
                 }
@@ -573,7 +574,7 @@ private fun AppRoot(
             player = player,
             position = playerViewModel::position,
             actions = playing.download?.let { rowActions(it, downloadsViewModel, context, inPlayer = true) }
-                ?: mediaActions(playing.media, context, inPlayer = true),
+                ?: mediaActions(playing.media, context, onClip = downloadsViewModel::startClip, inPlayer = true),
             onCollapse = playerViewModel::collapse,
             onPlayPause = playerViewModel::togglePlayPause,
             onSeek = playerViewModel::seekTo,

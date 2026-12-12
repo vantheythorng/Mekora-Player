@@ -99,7 +99,7 @@ fun ClipSheet(
             }
         }
         player.addListener(listener)
-        state.item.contentUri?.let { player.setMediaItem(MediaItem.fromUri(it.toUri())) }
+        player.setMediaItem(MediaItem.fromUri(state.source.uri.toUri()))
         player.prepare()
         onDispose {
             player.removeListener(listener)
@@ -130,7 +130,7 @@ fun ClipSheet(
         ) {
             Text(stringResource(R.string.clip_title), style = MaterialTheme.typography.titleLarge)
             Text(
-                state.item.title ?: state.item.sourceUrl,
+                state.source.label,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,

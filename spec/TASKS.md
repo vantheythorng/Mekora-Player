@@ -101,4 +101,5 @@ Spec: [SPEC.md](SPEC.md)
     - Done in code: the clip goes to cache/clips (only the newest is kept, old ones cleared on start) and out through a FileProvider, named like the saved file ("Song.mp3" → "Song.m4a"); MP4s lose the picture; closing the sheet cancels the export
     - Galaxy S10+, Android 12, MP3 source: range, Preview stopping at the end, Send → share sheet, 11 s clip = 188 KB AAC 131 kbps, nothing new in Music / Movies / Download
     - Not tested yet: the clip's name on a device, an MP4 source, cancelling mid-export, a receiving app (WhatsApp, Telegram)
+    - 2026-12-12: phone files too, from a folder's ⋮ and the player's ⋮ while one plays (`ClipSource`: a download or a phone file); the clip is named after the title, and the original is never changed. Not yet tried on a device.
 - Preview player dropped (2026-10-30): Downloads' Open hands the file to the user's own player
