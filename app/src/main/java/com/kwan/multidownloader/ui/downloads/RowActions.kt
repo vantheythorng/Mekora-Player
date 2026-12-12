@@ -18,7 +18,6 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,6 +39,7 @@ import com.kwan.multidownloader.data.db.DownloadEntity
 import com.kwan.multidownloader.domain.Status
 import com.kwan.multidownloader.playback.PlayableMedia
 import com.kwan.multidownloader.share.ShareIntents
+import com.kwan.multidownloader.ui.components.AppDropdownMenu
 
 /** One entry of a download's ⋮ menu, in the Library list and the full-screen player. */
 data class RowAction(val icon: ImageVector, val labelRes: Int, val onClick: () -> Unit)
@@ -136,7 +136,7 @@ fun RowMenu(title: String, actions: List<RowAction>) {
         IconButton(onClick = { open = true }) {
             Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.row_options, title))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        AppDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             actions.forEach { action ->
                 DropdownMenuItem(
                     text = { Text(stringResource(action.labelRes)) },

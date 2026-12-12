@@ -17,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -46,6 +45,7 @@ import com.kwan.multidownloader.domain.MediaInfo
 import com.kwan.multidownloader.domain.MediaType
 import com.kwan.multidownloader.domain.Quality
 import com.kwan.multidownloader.domain.SizeEstimator
+import com.kwan.multidownloader.ui.components.AppExposedDropdownMenu
 
 /** Media info + format picker, shared by Home and (in M2) the share receiver. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -156,7 +156,7 @@ private fun QualityDropdown(type: MediaType, quality: String, onSelect: (String)
                 .fillMaxWidth()
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
         )
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        AppExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             Quality.options(type).forEach { option ->
                 DropdownMenuItem(
                     text = { Text(qualityLabel(option)) },

@@ -28,7 +28,6 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -69,6 +68,7 @@ import com.kwan.multidownloader.data.db.DownloadEntity
 import com.kwan.multidownloader.domain.MediaType
 import com.kwan.multidownloader.domain.Status
 import com.kwan.multidownloader.share.ShareIntents
+import com.kwan.multidownloader.ui.components.AppDropdownMenu
 import com.kwan.multidownloader.ui.components.LocalBottomContentPadding
 import com.kwan.multidownloader.ui.components.LocalGlassEnabled
 import com.kwan.multidownloader.ui.components.LocalTopContentPadding
@@ -259,7 +259,7 @@ private fun TypeFilterMenu(selected: MediaType?, onSelect: (MediaType?) -> Unit)
                 Text(current, style = MaterialTheme.typography.labelMedium, maxLines = 1)
             }
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        AppDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             listOf(null, MediaType.AUDIO_MP3, MediaType.VIDEO_MP4).forEach { type ->
                 DropdownMenuItem(
                     text = { Text(typeLabel(type)) },

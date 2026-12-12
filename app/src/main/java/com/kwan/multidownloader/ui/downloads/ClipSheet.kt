@@ -55,6 +55,7 @@ import com.kwan.multidownloader.R
 import com.kwan.multidownloader.ui.components.AppBottomSheet
 import com.kwan.multidownloader.ui.components.AppButton
 import com.kwan.multidownloader.ui.components.ButtonKind
+import com.kwan.multidownloader.ui.components.LocalGlassEnabled
 import com.kwan.multidownloader.ui.components.RoundSliderThumb
 import com.kwan.multidownloader.ui.components.RoundThumbTrackHeight
 import com.kwan.multidownloader.ui.components.formatDuration
@@ -265,6 +266,9 @@ fun ClipSheet(
                     Text(stringResource(R.string.clip_save))
                 }
                 AppButton(
+                    // With glass on, the same glass as Preview and Save, so its label and icon match
+                    // theirs; a filled button's glass is a solid primary disc with onPrimary content.
+                    kind = if (LocalGlassEnabled.current) ButtonKind.TONAL else ButtonKind.FILLED,
                     onClick = {
                         playing = false
                         onSend()

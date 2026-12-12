@@ -39,7 +39,6 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -73,6 +72,7 @@ import com.kwan.multidownloader.data.device.DeviceFolder
 import com.kwan.multidownloader.playback.PlayableMedia
 import com.kwan.multidownloader.playback.toPlayable
 import com.kwan.multidownloader.ui.components.AppButton
+import com.kwan.multidownloader.ui.components.AppDropdownMenu
 import com.kwan.multidownloader.ui.components.Artwork
 import com.kwan.multidownloader.ui.components.AudioArt
 import com.kwan.multidownloader.ui.components.ButtonKind
@@ -332,7 +332,7 @@ private fun RecentCard(item: DownloadEntity, onClick: () -> Unit, onPlayNext: ()
             ),
         artModifier = Modifier.size(RecentCardWidth),
         overlay = {
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            AppDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.queue_play_next)) },
                     leadingIcon = { Icon(Icons.Filled.PlayArrow, contentDescription = null) },

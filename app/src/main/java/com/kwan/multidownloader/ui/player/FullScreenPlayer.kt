@@ -40,7 +40,6 @@ import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -78,6 +77,7 @@ import com.kwan.multidownloader.R
 import com.kwan.multidownloader.data.db.PlaylistSummary
 import com.kwan.multidownloader.playback.PlayMode
 import com.kwan.multidownloader.playback.SleepTimer
+import com.kwan.multidownloader.ui.components.AppDropdownMenu
 import com.kwan.multidownloader.ui.components.AppSlider
 import com.kwan.multidownloader.ui.components.GlassChip
 import com.kwan.multidownloader.ui.components.GlassIconButton
@@ -265,9 +265,10 @@ fun FullScreenPlayer(
                 GlassIconButton(onClick = onPrevious, enabled = nowPlaying.hasPrevious, size = 56.dp) {
                     Icon(Icons.Filled.SkipPrevious, contentDescription = stringResource(R.string.player_previous), modifier = Modifier.size(32.dp))
                 }
+                // Plain glass like Previous and Next, just larger: emphasis glass reads as a solid disc.
+                // With glass off it's the solid primary circle.
                 GlassIconButton(
                     onClick = onPlayPause,
-                    emphasis = true,
                     size = 72.dp,
                     offColor = MaterialTheme.colorScheme.primary,
                     offContentColor = MaterialTheme.colorScheme.onPrimary,
@@ -391,7 +392,7 @@ private fun SleepTimerChip(
             },
             leadingIcon = { Icon(Icons.Outlined.Timer, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) },
         )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        AppDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             Text(
                 stringResource(R.string.player_sleep_timer),
                 style = MaterialTheme.typography.labelLarge,

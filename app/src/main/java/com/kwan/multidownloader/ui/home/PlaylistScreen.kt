@@ -25,7 +25,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RemoveCircleOutline
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -62,6 +61,7 @@ import com.kwan.multidownloader.data.db.PlaylistEntity
 import com.kwan.multidownloader.playback.PlayableMedia
 import com.kwan.multidownloader.ui.components.AppAlertDialog
 import com.kwan.multidownloader.ui.components.AppButton
+import com.kwan.multidownloader.ui.components.AppDropdownMenu
 import com.kwan.multidownloader.ui.components.BackButton
 import com.kwan.multidownloader.ui.components.ButtonKind
 import com.kwan.multidownloader.ui.components.DialogAction
@@ -242,7 +242,7 @@ private fun PlaylistMenu(onRename: () -> Unit, onDelete: () -> Unit) {
         IconButton(onClick = { open = true }) {
             Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.playlist_more))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        AppDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.playlist_rename)) },
                 leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
