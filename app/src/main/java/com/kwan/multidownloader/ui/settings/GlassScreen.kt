@@ -168,7 +168,7 @@ fun GlassScreen(modifier: Modifier = Modifier, viewModel: SettingsViewModel = ko
 
 /** Stripes and dots under a glass tile with a button and a slider on it, to see what the settings do. */
 @Composable
-private fun GlassPreview(enabled: Boolean) {
+internal fun GlassPreview(enabled: Boolean) {
     val backdrop = rememberHazeState()
     val colors = MaterialTheme.colorScheme
     val description = stringResource(R.string.glass_preview)

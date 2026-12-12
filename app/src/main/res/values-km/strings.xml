@@ -155,6 +155,35 @@
     <string name="notice_copyright">ទាញយកតែអ្វីដែលអ្នកមានសិទ្ធិប៉ុណ្ណោះ ហើយគោរពសិទ្ធិអ្នកនិពន្ធ និងលក្ខខណ្ឌរបស់វេទិកានីមួយៗ។ អ្នកទទួលខុសត្រូវចំពោះអ្វីដែលអ្នកទាញយក។</string>
     <string name="notice_privacy">កម្មវិធីមិនប្រមូល ឬផ្ទុកឡើងអ្វីទាំងអស់។ ការទាញយករបស់អ្នកនៅលើទូរសព្ទរបស់អ្នក។</string>
     <string name="notice_accept">ខ្ញុំយល់ហើយ</string>
+    <string name="setup_skip">រំលង</string>
+    <string name="setup_back">ថយក្រោយ</string>
+    <string name="setup_next">បន្ទាប់</string>
+    <string name="setup_start">យល់ព្រម ហើយចាប់ផ្ដើម</string>
+    <string name="setup_step">ជំហាន %1$d នៃ %2$d</string>
+    <string name="setup_welcome">សូមស្វាគមន៍មកកាន់ %1$s</string>
+    <string name="setup_language_text">ជ្រើសរើសភាសារបស់កម្មវិធី។</string>
+    <string name="setup_theme_title">រូបរាង</string>
+    <string name="setup_theme_text">ងងឹតស្រួលភ្នែកពេលមើល ឬស្ដាប់នៅពេលយប់។ ប្រព័ន្ធ ធ្វើតាមទូរសព្ទរបស់អ្នក។</string>
+    <string name="setup_glass_title">រូបរាងកញ្ចក់</string>
+    <string name="setup_glass_text">របារ ប៊ូតុង សន្លឹក និងប្រអប់ អាចមើលទៅដូចកញ្ចក់ ដោយធ្វើឱ្យអ្វីនៅពីក្រោយព្រិល។ កញ្ចក់ត្រូវការការគូរច្រើនជាង ដូច្នេះវាអាចយឺតបន្តិចលើទូរសព្ទចាស់។</string>
+    <string name="setup_glass_off">ធម្មតា</string>
+    <string name="setup_glass_off_hint">របារ និងប៊ូតុងរឹង</string>
+    <string name="setup_glass_on">កញ្ចក់</string>
+    <string name="setup_glass_on_hint">របារ និងប៊ូតុងថ្លា ព្រិល ជាមួយរបារខាងក្រោមអណ្ដែត</string>
+    <string name="setup_glass_more">កែតម្រូវវាពេលក្រោយក្នុង ការកំណត់ → រូបរាង → កញ្ចក់។</string>
+    <string name="setup_bar_title">របារខាងក្រោម</string>
+    <string name="setup_bar_text">របៀបដែលផ្ទាំងនៅខាងក្រោមអេក្រង់មើលទៅ។</string>
+    <string name="setup_bar_preview">ការមើលជាមុននៃរបារខាងក្រោម</string>
+    <string name="setup_bar_compact_hint">របារស្ដើង ដែលទុកកន្លែងច្រើនសម្រាប់មាតិកា</string>
+    <string name="setup_bar_full_hint">របារស្តង់ដារ ជាមួយរូបតំណាងធំជាង</string>
+    <string name="setup_bar_floating_hint">របារមូលអណ្ដែតពីលើមាតិកា</string>
+    <string name="setup_battery_title">ការទាញយកនៅផ្ទៃខាងក្រោយ</string>
+    <string name="setup_battery_text">ការទាញយកនៅតែបន្ត បន្ទាប់ពីអ្នកចាកចេញពីកម្មវិធី ប៉ុន្តែ Android អាចផ្អាកវាដើម្បីសន្សំថ្ម លុះត្រាតែកម្មវិធីត្រូវបានអនុញ្ញាតឱ្យដំណើរការនៅផ្ទៃខាងក្រោយ។</string>
+    <string name="setup_battery_allow">អនុញ្ញាតការប្រើនៅផ្ទៃខាងក្រោយ</string>
+    <string name="setup_battery_open">បើកការកំណត់ថ្ម</string>
+    <string name="setup_battery_allowed">ការប្រើនៅផ្ទៃខាងក្រោយត្រូវបានអនុញ្ញាត</string>
+    <string name="setup_battery_optional">ស្រេចចិត្ត៖ បើគ្មានវា ការទាញយកយូរអាចឈប់ពេលទូរសព្ទទំនេរ។</string>
+    <string name="setup_later">អ្នកអាចប្ដូរទាំងអស់នេះពេលក្រោយក្នុង ការកំណត់។</string>
 
     <!-- Navigation -->
     <string name="nav_home">ទំព័រដើម</string>

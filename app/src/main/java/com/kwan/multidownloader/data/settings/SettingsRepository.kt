@@ -109,6 +109,11 @@ data class Settings(
     val glass: GlassSettings = GlassSettings(),
     /** The first-run "personal use, respect copyright" notice was acknowledged. */
     val noticeAccepted: Boolean = false,
+    /**
+     * Setup (language, theme, glass, bottom bar, app icon, battery, notice) was finished. Not saved
+     * before setup existed, so updating users go through it once too.
+     */
+    val setupDone: Boolean = false,
 ) {
     /** YouTube Music defaults to audio; everything else uses the saved default. */
     fun defaultTypeFor(platform: Platform): MediaType =
@@ -180,6 +185,7 @@ class SettingsRepository(context: Context) {
             prefs[Keys.GLASS_REDUCE_TRANSPARENCY] = glass.reduceTransparency
             prefs[Keys.GLASS_INCREASE_CONTRAST] = glass.increaseContrast
             prefs[Keys.NOTICE_ACCEPTED] = next.noticeAccepted
+            prefs[Keys.SETUP_DONE] = next.setupDone
         }
     }
 
@@ -222,6 +228,7 @@ class SettingsRepository(context: Context) {
                 increaseContrast = this[Keys.GLASS_INCREASE_CONTRAST] ?: defaults.glass.increaseContrast,
             ).clamped(),
             noticeAccepted = this[Keys.NOTICE_ACCEPTED] ?: defaults.noticeAccepted,
+            setupDone = this[Keys.SETUP_DONE] ?: defaults.setupDone,
         )
     }
 
@@ -257,6 +264,7 @@ class SettingsRepository(context: Context) {
         val GLASS_REDUCE_TRANSPARENCY = booleanPreferencesKey("glass_reduce_transparency")
         val GLASS_INCREASE_CONTRAST = booleanPreferencesKey("glass_increase_contrast")
         val NOTICE_ACCEPTED = booleanPreferencesKey("notice_accepted")
+        val SETUP_DONE = booleanPreferencesKey("setup_done")
     }
 
     private companion object {

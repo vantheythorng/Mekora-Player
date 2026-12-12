@@ -124,6 +124,7 @@ import com.kwan.multidownloader.ui.player.PlayerViewModel
 import com.kwan.multidownloader.ui.settings.GlassScreen
 import com.kwan.multidownloader.ui.settings.LicencesScreen
 import com.kwan.multidownloader.ui.settings.SettingsScreen
+import com.kwan.multidownloader.ui.setup.SetupScreen
 import com.kwan.multidownloader.ui.theme.AppTheme
 import com.kwan.multidownloader.ui.theme.softTint
 import dev.chrisbanes.haze.hazeSource
@@ -256,6 +257,13 @@ private fun AppRoot(
 ) {
     val navController = rememberNavController()
     val settings by settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
+    // A new install, or the first start after updating to a version with setup: setup instead of the
+    // app until it's finished. Its own glass, with nothing floating to bend.
+    val loaded = settings
+    if (loaded != null && !loaded.setupDone) {
+        ProvideGlass(loaded.glass, backdrop = null) { SetupScreen(loaded) }
+        return
+    }
     val barStyle = (settings ?: Settings()).shownBottomBar
     val floating = barStyle == BottomBarStyle.FLOATING
     // Height of what floats over the content's bottom edge (Floating bar, mini player, their margins
