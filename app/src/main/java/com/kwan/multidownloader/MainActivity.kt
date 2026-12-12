@@ -44,6 +44,8 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -57,6 +59,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -250,6 +253,11 @@ private fun AppRoot(
     val onLicences = destination?.hasRoute(LicencesRoute::class) == true
     val onLibrary = destination?.hasRoute(LibraryRoute::class) == true
     val onPlaylist = destination?.hasRoute(PlaylistRoute::class) == true
+    // The shared top bar's scroll state, one per screen and kept while it's on the back stack, so going
+    // back to a scrolled list keeps the bar tinted.
+    val topBarStates = remember { mutableMapOf<String, TopAppBarState>() }
+    val topBarState = topBarStates.getOrPut(backStackEntry?.id.orEmpty()) { TopAppBarState(-Float.MAX_VALUE, 0f, 0f) }
+    val topBarScroll = TopAppBarDefaults.pinnedScrollBehavior(topBarState)
     val current = topLevelRoutes.firstOrNull { item -> destination?.hierarchy?.any { it.hasRoute(item.route::class) } == true }
         ?: topLevelRoutes.first()
     val folder = backStackEntry?.takeIf { destination?.hasRoute(FolderRoute::class) == true }?.toRoute<FolderRoute>()
@@ -319,17 +327,19 @@ private fun AppRoot(
         modifier = Modifier.fillMaxSize(),
         // Floating: the content runs to the bottom edge, behind the bar, and each scrolling screen
         // leaves LocalBottomContentPadding after its last item instead.
+        // No top inset either: the shared bar covers the status bar itself, and Library and Playlist,
+        // which draw their own bars, run theirs behind it so their scrolled tint reaches the top edge.
         contentWindowInsets = if (floating) {
-            ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
+            ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal)
         } else {
-            ScaffoldDefaults.contentWindowInsets
+            ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
         },
         // Downloads draws its own top bar, with search.
         topBar = {
             // The bar is outside the NavHost, so guard back with the screen's own entry, not the activity.
             val popBack: () -> Unit = { navController.popBackStack() }
             val onBack = if (nested && backStackEntry != null) popBack.dropUnlessResumed(backStackEntry) else null
-            if (!onLibrary && !onPlaylist) AppTopBar(title = title, onBack = onBack)
+            if (!onLibrary && !onPlaylist) AppTopBar(title = title, onBack = onBack, scrollBehavior = topBarScroll)
         },
         bottomBar = bottomBar@{
             if (floating) return@bottomBar
@@ -367,7 +377,9 @@ private fun AppRoot(
             modifier = Modifier
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding)
-                .imePadding(),
+                .imePadding()
+                // Every screen's scrolling reaches the shared top bar from here, so none needs wiring.
+                .nestedScroll(topBarScroll.nestedScrollConnection),
         ) {
             navigation<HomeGraph>(startDestination = HomeRoute) {
                 composable<HomeRoute> {

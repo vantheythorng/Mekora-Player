@@ -1,36 +1,36 @@
 package com.kwan.multidownloader.ui.downloads
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,20 +41,25 @@ import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -66,12 +71,13 @@ import com.kwan.multidownloader.domain.Status
 import com.kwan.multidownloader.share.ShareIntents
 import com.kwan.multidownloader.ui.components.LocalBottomContentPadding
 import com.kwan.multidownloader.ui.components.MediaThumbnail
+import com.kwan.multidownloader.ui.components.animatedTopBarColor
+import com.kwan.multidownloader.ui.components.dropUnlessResumed
 import com.kwan.multidownloader.ui.components.errorText
 import com.kwan.multidownloader.ui.components.formatDate
 import com.kwan.multidownloader.ui.components.formatSize
-import com.kwan.multidownloader.ui.components.topBarHeight
-import com.kwan.multidownloader.ui.components.dropUnlessResumed
 import com.kwan.multidownloader.ui.components.statusLabel
+import com.kwan.multidownloader.ui.components.topBarHeight
 import com.kwan.multidownloader.ui.theme.softTint
 import com.kwan.multidownloader.work.DownloadNotifications
 
@@ -94,42 +100,57 @@ fun DownloadsScreen(
 
     BackHandler(enabled = selecting) { viewModel.clearSelection() }
 
+    // Like the other screens' top bars: the search bar, the tabs and the status bar behind them turn
+    // surfaceContainerHigh while the list is scrolled. Read from the list itself, as this top area isn't
+    // a TopAppBar (Material 3 only tints its search bar along with hiding it on scroll).
+    val listState = rememberLazyListState()
+    val scrolled by remember { derivedStateOf { listState.canScrollBackward } }
+    val topColor = animatedTopBarColor(scrolled && items.isNotEmpty())
+
     Column(modifier = modifier.fillMaxSize()) {
-        // The app has no shared top bar here: search, or the selection bar while selecting.
-        if (!selecting) {
-            DownloadsSearchBar(
-                onQueryChange = viewModel::setQuery,
-                results = searchResults,
-                actions = { TypeFilterMenu(selected = typeFilter, onSelect = viewModel::setTypeFilter) },
-            ) { item ->
-                // Selection is a Completed-tab mode, so results only get the row actions.
-                DownloadRow(
-                    item,
-                    rowActions(item, viewModel, context, onAddToQueue = { onAddToQueue(listOf(it)) }, onPlayNext = { onPlayNext(listOf(it)) }),
-                    selected = null,
-                    onClick = { if (item.isPlayable) onPlay(item) },
-                    onLongClick = {},
+        // The app has no shared top bar here: search, or the selection bar while selecting. Drawn behind
+        // the status bar, which the app's Scaffold leaves to this screen.
+        Column(
+            modifier = Modifier
+                .background(if (selecting) MaterialTheme.colorScheme.secondaryContainer else topColor)
+                .windowInsetsPadding(TopAppBarDefaults.windowInsets),
+        ) {
+            if (!selecting) {
+                DownloadsSearchBar(
+                    onQueryChange = viewModel::setQuery,
+                    results = searchResults,
+                    scrolled = scrolled && items.isNotEmpty(),
+                    actions = { TypeFilterMenu(selected = typeFilter, onSelect = viewModel::setTypeFilter) },
+                ) { item ->
+                    // Selection is a Completed-tab mode, so results only get the row actions.
+                    DownloadRow(
+                        item,
+                        rowActions(item, viewModel, context, onAddToQueue = { onAddToQueue(listOf(it)) }, onPlayNext = { onPlayNext(listOf(it)) }),
+                        selected = null,
+                        onClick = { if (item.isPlayable) onPlay(item) },
+                        onLongClick = {},
+                    )
+                    HorizontalDivider()
+                }
+            } else {
+                SelectionBar(
+                    count = selection.size,
+                    onClear = viewModel::clearSelection,
+                    onShare = {
+                        val files = items.filter { it.id in selection }.mapNotNull { item ->
+                            item.contentUri?.let { it.toUri() to (item.mimeType ?: item.type.mimeType) }
+                        }
+                        context.startSafely(ShareIntents.shareMultiple(files))
+                    }.dropUnlessResumed(),
+                    onAddToQueue = {
+                        onAddToQueue(items.filter { it.id in selection })
+                        viewModel.clearSelection()
+                    },
+                    onDelete = viewModel::deleteSelected,
                 )
-                HorizontalDivider()
             }
-        } else {
-            SelectionBar(
-                count = selection.size,
-                onClear = viewModel::clearSelection,
-                onShare = {
-                    val files = items.filter { it.id in selection }.mapNotNull { item ->
-                        item.contentUri?.let { it.toUri() to (item.mimeType ?: item.type.mimeType) }
-                    }
-                    context.startSafely(ShareIntents.shareMultiple(files))
-                }.dropUnlessResumed(),
-                onAddToQueue = {
-                    onAddToQueue(items.filter { it.id in selection })
-                    viewModel.clearSelection()
-                },
-                onDelete = viewModel::deleteSelected,
-            )
         }
-        PrimaryTabRow(selectedTabIndex = selected.ordinal) {
+        PrimaryTabRow(selectedTabIndex = selected.ordinal, containerColor = topColor) {
             DownloadsTab.entries.forEach { tab ->
                 Tab(
                     selected = tab == selected,
@@ -142,6 +163,7 @@ fun DownloadsScreen(
             EmptyTab(selected, filtered = hidesSome)
         } else {
             LazyColumn(
+                state = listState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = LocalBottomContentPadding.current),
             ) {
@@ -190,7 +212,8 @@ private fun SelectionBar(count: Int, onClear: () -> Unit, onShare: () -> Unit, o
         },
         windowInsets = WindowInsets(0),
         expandedHeight = topBarHeight(),
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        // The area around it paints secondaryContainer, status bar included.
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
     )
 }
 

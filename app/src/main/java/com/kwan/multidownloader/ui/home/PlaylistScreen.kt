@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -39,6 +38,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -62,9 +63,10 @@ import com.kwan.multidownloader.data.PlaylistRepository
 import com.kwan.multidownloader.data.PlaylistSong
 import com.kwan.multidownloader.data.db.PlaylistEntity
 import com.kwan.multidownloader.playback.PlayableMedia
+import com.kwan.multidownloader.ui.components.BackButton
 import com.kwan.multidownloader.ui.components.LocalBottomContentPadding
 import com.kwan.multidownloader.ui.components.MediaThumbnail
-import com.kwan.multidownloader.ui.components.BackButton
+import com.kwan.multidownloader.ui.components.appTopBarColors
 import com.kwan.multidownloader.ui.components.topBarHeight
 import com.kwan.multidownloader.ui.downloads.RowAction
 import com.kwan.multidownloader.ui.downloads.RowMenu
@@ -149,7 +151,8 @@ fun PlaylistScreen(
         else -> playlist.name
     }
 
-    Column(modifier = modifier.fillMaxSize()) {
+    val topBarScroll = TopAppBarDefaults.pinnedScrollBehavior()
+    Column(modifier = modifier.fillMaxSize().nestedScroll(topBarScroll.nestedScrollConnection)) {
         TopAppBar(
             title = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             navigationIcon = { BackButton(onBack) },
@@ -158,9 +161,11 @@ fun PlaylistScreen(
                     PlaylistMenu(onRename = { renaming = true }, onDelete = { confirmingDelete = true })
                 }
             },
-            // Inside the screen's padded area, so the status bar is already accounted for.
-            windowInsets = WindowInsets(0),
+            // Behind the status bar (the app's Scaffold leaves it to this bar), so the tint reaches the top.
+            windowInsets = TopAppBarDefaults.windowInsets,
             expandedHeight = topBarHeight(),
+            colors = appTopBarColors(),
+            scrollBehavior = topBarScroll,
         )
 
         val loaded = songs

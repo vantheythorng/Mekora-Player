@@ -1,5 +1,6 @@
 package com.kwan.multidownloader.ui.downloads
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,6 +30,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -49,6 +51,8 @@ import kotlinx.coroutines.launch
 fun DownloadsSearchBar(
     onQueryChange: (String) -> Unit,
     results: List<DownloadEntity>,
+    /** The list under it is scrolled: the field steps up a tone so it still stands out on the tinted bar. */
+    scrolled: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
     resultRow: @Composable (DownloadEntity) -> Unit,
 ) {
@@ -96,10 +100,22 @@ fun DownloadsSearchBar(
         )
     }
 
+    val colors = MaterialTheme.colorScheme
+    val fieldColor by animateColorAsState(
+        if (scrolled) colors.surfaceContainerHighest else colors.surfaceContainerHigh,
+        label = "searchFieldColor",
+    )
     AppBarWithSearch(
         state = searchBarState,
         inputField = inputField,
         actions = actions,
+        // The screen paints the bar's background (it tints with the tabs below); only the field is drawn here.
+        colors = SearchBarDefaults.appBarWithSearchColors(
+            searchBarColors = SearchBarDefaults.colors(containerColor = fieldColor),
+            scrolledSearchBarContainerColor = fieldColor,
+            appBarContainerColor = Color.Transparent,
+            scrolledAppBarContainerColor = Color.Transparent,
+        ),
         // The app's Scaffold already pads for the status bar.
         windowInsets = WindowInsets(0),
     )
