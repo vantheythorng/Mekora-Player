@@ -106,4 +106,6 @@ Spec: [SPEC.md](SPEC.md)
     - Done in code: `recent_plays` table (Room v4, auto-migration 3→4); the player notes a song when it starts playing, once per song in a row; keeps 30; a deleted download leaves it, a renamed one shows its new name
     - Holding a song in either Home row: Play next, Add to queue, Share, Clip audio, and Delete for a download (the ⋮ menu's actions, cut down; phone files have no Delete)
     - Not tested yet: on a device; the 3→4 migration test (androidTest doesn't build here: `ui-test-junit4` has no version)
+- [x] ~~**Confirm Delete** - every download Delete (Library ⋮, Home's hold menu, failed rows, and the selection bar) asks first: "Do you want to delete?" with what happens to the file; Delete in red, Cancel keeps the selection~~ (2026-12-12)
+    - Not tested on a device yet
 - Preview player dropped (2026-10-30): Downloads' Open hands the file to the user's own player

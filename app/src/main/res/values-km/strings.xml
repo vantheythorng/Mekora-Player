@@ -240,6 +240,12 @@
     <string name="action_share">ចែករំលែក</string>
     <string name="action_share_link">ចែករំលែកតំណ</string>
     <string name="action_delete">លុប</string>
+    <string name="download_delete_title">តើអ្នកចង់លុបមែនទេ?</string>
+    <string name="download_delete_file">“%1$s” នឹងត្រូវលុបចេញពីទូរសព្ទ និងបញ្ជីចាក់របស់អ្នក។</string>
+    <string name="download_delete_no_file">“%1$s” នឹងត្រូវដកចេញពីបញ្ជី។</string>
+    <plurals name="download_delete_many">
+        <item quantity="other">ការទាញយកចំនួន %d នឹងត្រូវលុបចេញពីទូរសព្ទ និងបញ្ជីចាក់របស់អ្នក។</item>
+    </plurals>
     <string name="action_rename">ប្ដូរឈ្មោះ</string>
     <string name="action_clip">កាត់សំឡេង</string>
     <string name="action_open_with">បើកជាមួយ…</string>

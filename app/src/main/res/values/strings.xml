@@ -245,6 +245,13 @@
     <string name="action_share">Share</string>
     <string name="action_share_link">Share link</string>
     <string name="action_delete">Delete</string>
+    <string name="download_delete_title">Do you want to delete?</string>
+    <string name="download_delete_file">“%1$s” will be deleted from your phone and your playlists.</string>
+    <string name="download_delete_no_file">“%1$s” will be removed from the list.</string>
+    <plurals name="download_delete_many">
+        <item quantity="one">%d download will be deleted from your phone and your playlists.</item>
+        <item quantity="other">%d downloads will be deleted from your phone and your playlists.</item>
+    </plurals>
     <string name="action_rename">Rename</string>
     <string name="action_clip">Clip audio</string>
     <string name="action_open_with">Open with…</string>

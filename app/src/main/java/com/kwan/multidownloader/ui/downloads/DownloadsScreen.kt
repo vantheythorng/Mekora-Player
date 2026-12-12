@@ -160,7 +160,7 @@ fun DownloadsScreen(
                                 onAddToQueue(items.filter { it.id in selection })
                                 viewModel.clearSelection()
                             },
-                            onDelete = viewModel::deleteSelected,
+                            onDelete = viewModel::askDeleteSelected,
                         )
                     }
                 }

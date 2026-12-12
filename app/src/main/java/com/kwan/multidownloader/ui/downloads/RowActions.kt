@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -39,7 +40,9 @@ import com.kwan.multidownloader.data.db.DownloadEntity
 import com.kwan.multidownloader.domain.Status
 import com.kwan.multidownloader.playback.PlayableMedia
 import com.kwan.multidownloader.share.ShareIntents
+import com.kwan.multidownloader.ui.components.AppAlertDialog
 import com.kwan.multidownloader.ui.components.AppDropdownMenu
+import com.kwan.multidownloader.ui.components.DialogAction
 
 /** One entry of a download's ⋮ menu, in the Library list and the full-screen player. */
 data class RowAction(val icon: ImageVector, val labelRes: Int, val onClick: () -> Unit)
@@ -94,12 +97,12 @@ fun rowActions(
             item.contentUri?.takeUnless { inPlayer }?.let {
                 RowAction(Icons.Filled.Edit, R.string.action_rename) { viewModel.startRename(item.id) }
             },
-            RowAction(Icons.Filled.Delete, R.string.action_delete) { viewModel.delete(item.id) }.takeUnless { inPlayer },
+            RowAction(Icons.Filled.Delete, R.string.action_delete) { viewModel.askDelete(item) }.takeUnless { inPlayer },
         )
         Status.FAILED, Status.CANCELLED -> listOf(
             RowAction(Icons.Filled.Refresh, R.string.action_retry) { viewModel.retry(item.id) },
             shareLink,
-            RowAction(Icons.Filled.Delete, R.string.action_delete) { viewModel.delete(item.id) },
+            RowAction(Icons.Filled.Delete, R.string.action_delete) { viewModel.askDelete(item) },
         )
     }
 }
@@ -155,13 +158,15 @@ fun RowMenu(title: String, actions: List<RowAction>) {
 }
 
 /**
- * The Clip audio sheet and Rename dialog, and the share sheet for a finished clip. Shown at the
- * app root, so the ⋮ menu opens them from the Library list and the full-screen player alike.
+ * The Clip audio sheet, Rename dialog and Delete confirmation, and the share sheet for a finished
+ * clip. Shown at the app root, so the ⋮ menu opens them from Library, Home and the full-screen
+ * player alike.
  */
 @Composable
 fun DownloadDialogs(viewModel: DownloadsViewModel) {
     val rename by viewModel.rename.collectAsStateWithLifecycle()
     val clip by viewModel.clip.collectAsStateWithLifecycle()
+    val deleting by viewModel.deleting.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     LaunchedEffect(viewModel) {
@@ -193,6 +198,31 @@ fun DownloadDialogs(viewModel: DownloadsViewModel) {
             onDismiss = viewModel::dismissRename,
         )
     }
+
+    deleting?.let { request ->
+        DeleteDialog(request, onConfirm = viewModel::confirmDelete, onDismiss = viewModel::dismissDelete)
+    }
+}
+
+/** "Do you want to delete?" with what happens to the file (or how many, for a selection); Delete in red, Cancel keeps everything. */
+@Composable
+private fun DeleteDialog(request: DeleteRequest, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    val count = request.ids.size
+    AppAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.download_delete_title)) },
+        text = {
+            Text(
+                when {
+                    request.title == null -> pluralStringResource(R.plurals.download_delete_many, count, count)
+                    request.hasFile -> stringResource(R.string.download_delete_file, request.title)
+                    else -> stringResource(R.string.download_delete_no_file, request.title)
+                },
+            )
+        },
+        confirm = DialogAction(stringResource(R.string.action_delete), onConfirm, destructive = true),
+        dismiss = DialogAction(stringResource(R.string.action_cancel), onDismiss),
+    )
 }
 
 fun Context.startSafely(intent: Intent) {

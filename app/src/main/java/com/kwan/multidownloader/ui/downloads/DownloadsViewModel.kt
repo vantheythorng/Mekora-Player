@@ -35,6 +35,17 @@ enum class DownloadsTab(val statuses: Set<Status>) {
 }
 
 /**
+ * A Delete to confirm: [ids] to delete; [title] names a single download (null for a selection);
+ * [hasFile] is false for one that never finished, which only leaves the list.
+ */
+data class DeleteRequest(
+    val ids: List<String>,
+    val title: String?,
+    val hasFile: Boolean,
+    val isSelection: Boolean = false,
+)
+
+/**
  * What a clip is cut from: a finished download or a file on the phone. [label] names it on the
  * sheet; [downloadId] is set for a download, whose saved file names the clip.
  */
@@ -151,10 +162,31 @@ class DownloadsViewModel(
         _selection.value = emptySet()
     }
 
-    fun deleteSelected() {
-        val ids = selection.value
-        clearSelection()
-        launch { ids.forEach { repository.delete(it, deleteFile = true) } }
+    private val _deleting = MutableStateFlow<DeleteRequest?>(null)
+    /** A Delete waiting to be confirmed, or null. */
+    val deleting: StateFlow<DeleteRequest?> = _deleting.asStateFlow()
+
+    /** Asks before deleting one download (its ⋮ or Home's hold menu). */
+    fun askDelete(item: DownloadEntity) {
+        _deleting.value = DeleteRequest(listOf(item.id), title = item.title ?: item.sourceUrl, hasFile = item.contentUri != null)
+    }
+
+    /** Asks before deleting the selected downloads. */
+    fun askDeleteSelected() {
+        val ids = selection.value.toList().ifEmpty { return }
+        _deleting.value = DeleteRequest(ids, title = null, hasFile = true, isSelection = true)
+    }
+
+    fun confirmDelete() {
+        val request = _deleting.value ?: return
+        _deleting.value = null
+        if (request.isSelection) clearSelection()
+        launch { request.ids.forEach { repository.delete(it, deleteFile = true) } }
+    }
+
+    /** Cancel: nothing is deleted, and a selection stays selected. */
+    fun dismissDelete() {
+        _deleting.value = null
     }
 
     private val _rename = MutableStateFlow<RenameState?>(null)
@@ -298,8 +330,6 @@ class DownloadsViewModel(
     fun resume(id: String) = launch { repository.resume(id) }
     fun cancel(id: String) = launch { repository.cancel(id) }
     fun retry(id: String) = launch { repository.retry(id) }
-    fun delete(id: String) = launch { repository.delete(id, deleteFile = true) }
-
     private fun launch(block: suspend () -> Unit) {
         viewModelScope.launch { block() }
     }
