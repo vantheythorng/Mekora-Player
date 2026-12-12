@@ -23,6 +23,24 @@ enum class FileNameStyle { TITLE, ID }
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
+/** The bottom tab bar: 56dp full width, Material 3's 80dp, or a rounded bar floating over the content. */
+enum class BottomBarStyle {
+    COMPACT, FULL, FLOATING;
+
+    companion object {
+        /**
+         * The saved style; before it existed, a "Compact top and bottom bars" switch (true = [COMPACT],
+         * false = [FULL]) chose the bar, so an update keeps that choice.
+         */
+        fun from(saved: String?, legacyCompact: Boolean?): BottomBarStyle =
+            saved?.let { name -> entries.firstOrNull { it.name == name } }
+                ?: when (legacyCompact) {
+                    false -> FULL
+                    else -> COMPACT
+                }
+    }
+}
+
 data class Settings(
     val defaultType: MediaType = MediaType.VIDEO_MP4,
     val defaultVideoQuality: String = Quality.BEST,
@@ -43,8 +61,8 @@ data class Settings(
     val theme: ThemeMode = ThemeMode.SYSTEM,
     /** Material You colours from the wallpaper (Android 12+); off by default so the app keeps its own colours. */
     val dynamicColor: Boolean = false,
-    /** 56dp Material 2-height top and bottom bars instead of Material 3's taller ones. */
-    val compactBars: Boolean = true,
+    /** The bottom bar; top bars are 64dp with [BottomBarStyle.FULL] and 56dp otherwise. */
+    val bottomBarStyle: BottomBarStyle = BottomBarStyle.COMPACT,
     /** The first-run "personal use, respect copyright" notice was acknowledged. */
     val noticeAccepted: Boolean = false,
 ) {
@@ -91,7 +109,7 @@ class SettingsRepository(context: Context) {
             prefs[Keys.AUTO_UPDATE_EXTRACTOR] = next.autoUpdateExtractor
             prefs[Keys.THEME] = next.theme.name
             prefs[Keys.DYNAMIC_COLOR] = next.dynamicColor
-            prefs[Keys.COMPACT_BARS] = next.compactBars
+            prefs[Keys.BOTTOM_BAR_STYLE] = next.bottomBarStyle.name
             prefs[Keys.NOTICE_ACCEPTED] = next.noticeAccepted
         }
     }
@@ -123,7 +141,7 @@ class SettingsRepository(context: Context) {
             autoUpdateExtractor = this[Keys.AUTO_UPDATE_EXTRACTOR] ?: defaults.autoUpdateExtractor,
             theme = enumOrNull<ThemeMode>(this[Keys.THEME]) ?: defaults.theme,
             dynamicColor = this[Keys.DYNAMIC_COLOR] ?: defaults.dynamicColor,
-            compactBars = this[Keys.COMPACT_BARS] ?: defaults.compactBars,
+            bottomBarStyle = BottomBarStyle.from(this[Keys.BOTTOM_BAR_STYLE], this[Keys.LEGACY_COMPACT_BARS]),
             noticeAccepted = this[Keys.NOTICE_ACCEPTED] ?: defaults.noticeAccepted,
         )
     }
@@ -148,8 +166,9 @@ class SettingsRepository(context: Context) {
         val AUTO_UPDATE_EXTRACTOR = booleanPreferencesKey("auto_update_extractor")
         val THEME = stringPreferencesKey("theme")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
-        // Key predates the top bar joining this setting; kept so saved choices carry over.
-        val COMPACT_BARS = booleanPreferencesKey("compact_navigation")
+        val BOTTOM_BAR_STYLE = stringPreferencesKey("bottom_bar_style")
+        // The old "Compact top and bottom bars" switch: only read, to carry its choice over to BOTTOM_BAR_STYLE.
+        val LEGACY_COMPACT_BARS = booleanPreferencesKey("compact_navigation")
         val NOTICE_ACCEPTED = booleanPreferencesKey("notice_accepted")
     }
 

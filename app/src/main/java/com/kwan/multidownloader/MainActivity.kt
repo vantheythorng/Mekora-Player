@@ -21,11 +21,14 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
@@ -33,11 +36,12 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -45,16 +49,22 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -62,35 +72,41 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.navigation
-import androidx.navigation.toRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.toRoute
+import com.kwan.multidownloader.data.settings.BottomBarStyle
 import com.kwan.multidownloader.data.settings.Settings
 import com.kwan.multidownloader.data.settings.SettingsRepository
+import com.kwan.multidownloader.playback.PlayableMedia
+import com.kwan.multidownloader.playback.toPlayable
 import com.kwan.multidownloader.ui.components.AppTopBar
 import com.kwan.multidownloader.ui.components.CompactNavigationBar
 import com.kwan.multidownloader.ui.components.CompactNavigationBarItem
 import com.kwan.multidownloader.ui.components.FirstRunNotice
-import com.kwan.multidownloader.ui.components.LocalCompactBars
+import com.kwan.multidownloader.ui.components.FloatingBarBottomMargin
+import com.kwan.multidownloader.ui.components.FloatingBarMaxWidth
+import com.kwan.multidownloader.ui.components.FloatingBarSideMargin
+import com.kwan.multidownloader.ui.components.FloatingNavigationBar
+import com.kwan.multidownloader.ui.components.FloatingNavigationBarItem
+import com.kwan.multidownloader.ui.components.LocalBottomBarStyle
+import com.kwan.multidownloader.ui.components.LocalBottomContentPadding
 import com.kwan.multidownloader.ui.components.dropUnlessResumed
-import com.kwan.multidownloader.playback.PlayableMedia
-import com.kwan.multidownloader.playback.toPlayable
 import com.kwan.multidownloader.ui.downloads.DownloadDialogs
 import com.kwan.multidownloader.ui.downloads.DownloadsScreen
 import com.kwan.multidownloader.ui.downloads.DownloadsTab
 import com.kwan.multidownloader.ui.downloads.DownloadsViewModel
 import com.kwan.multidownloader.ui.downloads.mediaActions
 import com.kwan.multidownloader.ui.downloads.rowActions
+import com.kwan.multidownloader.ui.home.DownloadedTracksScreen
+import com.kwan.multidownloader.ui.home.FolderScreen
+import com.kwan.multidownloader.ui.home.HomeScreen
+import com.kwan.multidownloader.ui.home.HomeTab
+import com.kwan.multidownloader.ui.home.PlaylistScreen
 import com.kwan.multidownloader.ui.player.FullScreenPlayer
 import com.kwan.multidownloader.ui.player.MiniPlayer
 import com.kwan.multidownloader.ui.player.PlayerViewModel
-import com.kwan.multidownloader.ui.home.HomeScreen
-import com.kwan.multidownloader.ui.home.DownloadedTracksScreen
-import com.kwan.multidownloader.ui.home.FolderScreen
-import com.kwan.multidownloader.ui.home.HomeTab
-import com.kwan.multidownloader.ui.home.PlaylistScreen
 import com.kwan.multidownloader.ui.settings.LicencesScreen
 import com.kwan.multidownloader.ui.settings.SettingsScreen
 import com.kwan.multidownloader.ui.theme.AppTheme
@@ -215,7 +231,14 @@ private fun AppRoot(
 ) {
     val navController = rememberNavController()
     val settings by settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
-    val compact = settings?.compactBars ?: Settings().compactBars
+    val barStyle = settings?.bottomBarStyle ?: Settings().bottomBarStyle
+    val floating = barStyle == BottomBarStyle.FLOATING
+    // Height of what floats over the content's bottom edge (Floating bar, mini player, their margins
+    // and the system navigation bar), less the keyboard that covers them when it's open.
+    val density = LocalDensity.current
+    var floatingOverlayPx by remember { mutableIntStateOf(0) }
+    val imePx = WindowInsets.ime.getBottom(density)
+    val bottomContentPadding = with(density) { (floatingOverlayPx - imePx).coerceAtLeast(0).toDp() }
     val backStackEntry = navController.currentBackStackEntryAsState().value
     val destination = backStackEntry?.destination
     val onLicences = destination?.hasRoute(LicencesRoute::class) == true
@@ -281,10 +304,20 @@ private fun AppRoot(
         FirstRunNotice(onAccept = { scope.launch { settingsRepository.update { it.copy(noticeAccepted = true) } } })
     }
 
-    CompositionLocalProvider(LocalCompactBars provides compact) {
+    CompositionLocalProvider(
+        LocalBottomBarStyle provides barStyle,
+        LocalBottomContentPadding provides if (floating) bottomContentPadding + 8.dp else 0.dp,
+    ) {
     Box(modifier = Modifier.fillMaxSize()) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        // Floating: the content runs to the bottom edge, behind the bar, and each scrolling screen
+        // leaves LocalBottomContentPadding after its last item instead.
+        contentWindowInsets = if (floating) {
+            ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
+        } else {
+            ScaffoldDefaults.contentWindowInsets
+        },
         // Downloads draws its own top bar, with search.
         topBar = {
             // The bar is outside the NavHost, so guard back with the screen's own entry, not the activity.
@@ -292,7 +325,8 @@ private fun AppRoot(
             val onBack = if (nested && backStackEntry != null) popBack.dropUnlessResumed(backStackEntry) else null
             if (!onLibrary && !onPlaylist) AppTopBar(title = title, onBack = onBack)
         },
-        bottomBar = {
+        bottomBar = bottomBar@{
+            if (floating) return@bottomBar
             val playing = nowPlaying
             val showMiniPlayer = playing != null && !playerExpanded
             // Nothing at all when there's nothing to show (Licences, no player): an empty Column still
@@ -400,6 +434,37 @@ private fun AppRoot(
         }
     }
 
+    if (floating) {
+        val playing = nowPlaying
+        // Mini player and tab bar float together over the content, 16dp in from the sides (the mini
+        // player pads itself 8dp, the bar gets the other 8dp here) and 12dp above the system bars.
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .onSizeChanged { floatingOverlayPx = it.height }
+                .windowInsetsPadding(
+                    WindowInsets.systemBars.union(WindowInsets.displayCutout)
+                        .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                )
+                .padding(start = 8.dp, end = 8.dp, bottom = FloatingBarBottomMargin)
+                .widthIn(max = FloatingBarMaxWidth)
+                .fillMaxWidth(),
+        ) {
+            if (playing != null && !playerExpanded) {
+                MiniPlayer(
+                    nowPlaying = playing,
+                    position = playerViewModel::position,
+                    onExpand = playerViewModel::expand,
+                    onPlayPause = playerViewModel::togglePlayPause,
+                    onClose = playerViewModel::close,
+                )
+            }
+            if (!onLicences) {
+                BottomBar(navController, modifier = Modifier.padding(horizontal = FloatingBarSideMargin - 8.dp))
+            }
+        }
+    }
+
     AnimatedVisibility(
         visible = playerExpanded && nowPlaying != null,
         enter = slideInVertically { it },
@@ -439,14 +504,27 @@ private fun AppRoot(
 }
 
 @Composable
-private fun BottomBar(navController: NavHostController) {
+private fun BottomBar(navController: NavHostController, modifier: Modifier = Modifier) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
-    val compact = LocalCompactBars.current
     fun isSelected(item: TopLevelRoute) = destination?.hierarchy?.any { it.hasRoute(item.route::class) } == true
 
-    if (compact) {
-        CompactNavigationBar {
+    when (LocalBottomBarStyle.current) {
+        BottomBarStyle.FLOATING -> FloatingNavigationBar(
+            selectedIndex = topLevelRoutes.indexOfFirst(::isSelected),
+            itemCount = topLevelRoutes.size,
+            modifier = modifier,
+        ) {
+            topLevelRoutes.forEach { item ->
+                FloatingNavigationBarItem(
+                    selected = isSelected(item),
+                    onClick = { navController.navigateTopLevel(item.route) },
+                    icon = item.icon,
+                    label = stringResource(item.labelRes),
+                )
+            }
+        }
+        BottomBarStyle.COMPACT -> CompactNavigationBar(modifier = modifier) {
             topLevelRoutes.forEach { item ->
                 CompactNavigationBarItem(
                     selected = isSelected(item),
@@ -456,8 +534,7 @@ private fun BottomBar(navController: NavHostController) {
                 )
             }
         }
-    } else {
-        NavigationBar {
+        BottomBarStyle.FULL -> NavigationBar(modifier = modifier) {
             topLevelRoutes.forEach { item ->
                 NavigationBarItem(
                     selected = isSelected(item),

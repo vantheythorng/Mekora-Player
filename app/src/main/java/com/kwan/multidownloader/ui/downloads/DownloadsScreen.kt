@@ -2,6 +2,7 @@ package com.kwan.multidownloader.ui.downloads
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -63,6 +64,7 @@ import com.kwan.multidownloader.data.db.DownloadEntity
 import com.kwan.multidownloader.domain.MediaType
 import com.kwan.multidownloader.domain.Status
 import com.kwan.multidownloader.share.ShareIntents
+import com.kwan.multidownloader.ui.components.LocalBottomContentPadding
 import com.kwan.multidownloader.ui.components.MediaThumbnail
 import com.kwan.multidownloader.ui.components.errorText
 import com.kwan.multidownloader.ui.components.formatDate
@@ -139,7 +141,10 @@ fun DownloadsScreen(
         if (items.isEmpty()) {
             EmptyTab(selected, filtered = hidesSome)
         } else {
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = LocalBottomContentPadding.current),
+            ) {
                 items(items, key = { it.id }) { item ->
                     // Only finished files can be multi-selected (long-press to start).
                     val selectable = item.status == Status.DONE && item.contentUri != null

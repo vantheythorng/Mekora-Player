@@ -60,6 +60,7 @@ import com.kwan.multidownloader.domain.ParsedLink
 import com.kwan.multidownloader.domain.Platform
 import com.kwan.multidownloader.share.PlatformApps
 import com.kwan.multidownloader.ui.components.FormatBottomSheet
+import com.kwan.multidownloader.ui.components.LocalBottomContentPadding
 import com.kwan.multidownloader.ui.components.PlatformIcon
 import com.kwan.multidownloader.ui.components.dropUnlessResumed
 import kotlinx.coroutines.launch
@@ -101,7 +102,8 @@ fun HomeScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(16.dp)
+            .padding(bottom = LocalBottomContentPadding.current),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         // The copied-link suggestion sits right under the field, like a browser's address bar suggestion.

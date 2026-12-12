@@ -1,6 +1,6 @@
 # Plan E: Bottom bar styles (Compact, Full size, Floating)
 
-Status: Planned, not started (2026-12-12).
+Status: Built (2026-12-12).
 
 ## Context
 Today Settings → Appearance has a switch, **"Compact top and bottom bars"** (`Settings.compactBars`, default on): on gives the 56dp `CompactNavigationBar`, off gives Material 3's 80dp `NavigationBar`. The same switch sets the top bars' height (56dp or 64dp, `topBarHeight()`).
@@ -51,8 +51,9 @@ The selected tab uses `softTint` (Theme.kt) in Full size and Floating, like toda
 ## Relation to other plans
 - [glass-controls.md](glass-controls.md) puts glass on the bottom bar. The floating bar is the natural glass surface; build this plan first and the glass plan reuses its content-behind-the-bar work.
 
-## Open questions
-1. **Top bars:** the old switch also made the top bars shorter. Suggested: Full size → 64dp top bars, Compact and Floating → 56dp. Or a separate "Compact title bar" switch?
-2. **Content behind the floating bar:** let it scroll behind (it truly floats; more work, shared with the glass plan), or stop above it (simpler; the gap around the bar shows the page background)?
-3. **Floating bar labels:** icons with labels under them, or icons only (shorter pill)?
-4. **Default for new installs:** stay Compact, or Floating?
+## Decisions (2026-12-12)
+Built with the plan's suggestions, which the user can still change:
+1. **Top bars:** 64dp with Full size, 56dp with Compact and Floating (`topBarHeight()`).
+2. **Content behind the floating bar:** yes. With Floating, the Scaffold leaves out the bottom inset and each scrolling screen adds `LocalBottomContentPadding` (the measured height of the floating mini player + bar, less the keyboard, plus 8dp).
+3. **Floating bar labels:** icons with labels.
+4. **Default for new installs:** Compact, as before.

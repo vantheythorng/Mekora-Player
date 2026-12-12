@@ -53,6 +53,7 @@ The design must work on the fallback: no meaning may depend on refraction alone.
    - every scrolling screen adds the bar's height to its `contentPadding`, so its last row still scrolls clear: Home grid, Download, Library list, Settings, Licences, folder and track lists, Playlist. Pass the bottom padding down through a CompositionLocal rather than changing every signature;
    - the tab bar's container becomes transparent, with `hazeGlass(input = HazeInput.Backdrop(state), style = …)`; its system-navigation inset area stays covered.
    - Keep the keyboard fix from 2318b5e (consume the bars' padding, then `imePadding()`).
+   - **Floating bar's indicator** ([bottom-nav-styles.md](bottom-nav-styles.md)): the capsule behind the whole selected item (icon and label) becomes a glass lens over the bar. It's sized to the full item on purpose, so the lens is big enough to show refraction and shine; a pill behind the icon alone would be too small to read as glass. It keeps sliding between tabs; with glass off it stays the tinted capsule. Most of the content-behind-the-bar work above is already done by the Floating style.
 4. **Folder cards** (`HomeTab.kt`, `FolderCard`, and the Clips card):
    - `hazeSource` on the card's artwork, a glass panel over its bottom part holding the name and track count;
    - draw each card's glass on its own: no `hazeGlassContainer` (the docs measured containers as slower in scrolling grids).

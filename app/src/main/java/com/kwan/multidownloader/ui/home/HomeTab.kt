@@ -76,6 +76,7 @@ import com.kwan.multidownloader.playback.PlayableMedia
 import com.kwan.multidownloader.playback.toPlayable
 import com.kwan.multidownloader.ui.components.Artwork
 import com.kwan.multidownloader.ui.components.AudioArt
+import com.kwan.multidownloader.ui.components.LocalBottomContentPadding
 import com.kwan.multidownloader.ui.components.MediaThumbnail
 import com.kwan.multidownloader.ui.components.dropUnlessResumed
 import com.kwan.multidownloader.ui.player.PlaylistNameDialog
@@ -110,7 +111,7 @@ fun HomeTab(
 
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 150.dp),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + LocalBottomContentPadding.current),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = modifier.fillMaxSize(),

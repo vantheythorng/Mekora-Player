@@ -87,8 +87,10 @@
     <string name="settings_theme_system">System default</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
-    <string name="settings_compact_bars">Compact top and bottom bars</string>
-    <string name="settings_compact_bars_hint">Shorter title bar and bottom bar, like older Android apps</string>
+    <string name="settings_bottom_bar">Bottom bar</string>
+    <string name="settings_bottom_bar_compact">Compact</string>
+    <string name="settings_bottom_bar_full">Full size</string>
+    <string name="settings_bottom_bar_floating">Floating</string>
     <string name="settings_dynamic_color">Dynamic colour</string>
     <string name="settings_dynamic_color_hint">Use colours from your wallpaper</string>
 

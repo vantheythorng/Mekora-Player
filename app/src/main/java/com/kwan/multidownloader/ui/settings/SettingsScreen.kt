@@ -65,6 +65,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kwan.multidownloader.BuildConfig
 import com.kwan.multidownloader.R
+import com.kwan.multidownloader.data.settings.BottomBarStyle
 import com.kwan.multidownloader.data.settings.FileNameStyle
 import com.kwan.multidownloader.data.settings.SaveLocation
 import com.kwan.multidownloader.data.settings.Settings
@@ -72,6 +73,7 @@ import com.kwan.multidownloader.data.settings.ThemeMode
 import com.kwan.multidownloader.domain.MediaType
 import com.kwan.multidownloader.domain.Platform
 import com.kwan.multidownloader.domain.Quality
+import com.kwan.multidownloader.ui.components.LocalBottomContentPadding
 import com.kwan.multidownloader.ui.components.qualityLabel
 import com.kwan.multidownloader.ui.components.dropUnlessResumed
 import org.koin.androidx.compose.koinViewModel
@@ -100,7 +102,7 @@ fun SettingsScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(bottom = 16.dp),
+            .padding(bottom = 16.dp + LocalBottomContentPadding.current),
     ) {
         DownloadSection(settings, viewModel)
         SharingSection(settings, viewModel)
@@ -336,11 +338,15 @@ private fun AppearanceSection(settings: Settings, viewModel: SettingsViewModel) 
         selected = settings.theme,
         onSelect = { theme -> viewModel.update { it.copy(theme = theme) } },
     )
-    SwitchRow(
-        title = stringResource(R.string.settings_compact_bars),
-        summary = stringResource(R.string.settings_compact_bars_hint),
-        checked = settings.compactBars,
-        onCheckedChange = { on -> viewModel.update { it.copy(compactBars = on) } },
+    ChoiceRow(
+        title = stringResource(R.string.settings_bottom_bar),
+        options = listOf(
+            BottomBarStyle.COMPACT to stringResource(R.string.settings_bottom_bar_compact),
+            BottomBarStyle.FULL to stringResource(R.string.settings_bottom_bar_full),
+            BottomBarStyle.FLOATING to stringResource(R.string.settings_bottom_bar_floating),
+        ),
+        selected = settings.bottomBarStyle,
+        onSelect = { style -> viewModel.update { it.copy(bottomBarStyle = style) } },
     )
     // Wallpaper colours only exist on Android 12+.
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
