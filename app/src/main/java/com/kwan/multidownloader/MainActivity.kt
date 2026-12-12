@@ -16,9 +16,17 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Home
@@ -282,17 +290,26 @@ private fun AppRoot(
             if (!onLibrary && !onPlaylist) AppTopBar(title = title, onBack = onBack)
         },
         bottomBar = {
-            Column {
-                val playing = nowPlaying
-                if (playing != null && !playerExpanded) {
+            val playing = nowPlaying
+            val showMiniPlayer = playing != null && !playerExpanded
+            // Nothing at all when there's nothing to show (Licences, no player): an empty Column still
+            // counts as a 0dp bar, and the Scaffold would then leave no room for the system navigation bar.
+            if (showMiniPlayer || !onLicences) Column {
+                if (playing != null && showMiniPlayer) {
                     MiniPlayer(
                         nowPlaying = playing,
                         position = playerViewModel::position,
                         onExpand = playerViewModel::expand,
                         onPlayPause = playerViewModel::togglePlayPause,
                         onClose = playerViewModel::close,
-                        // Licences has no tab bar to sit on.
-                        modifier = if (onLicences) Modifier.navigationBarsPadding() else Modifier,
+                        // Clear of side nav buttons and cutouts in landscape, like the tab bar below it.
+                        // Licences has no tab bar to sit on, so it clears the bottom bar too.
+                        modifier = Modifier.windowInsetsPadding(
+                            WindowInsets.systemBars.union(WindowInsets.displayCutout).only(
+                                if (onLicences) WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
+                                else WindowInsetsSides.Horizontal,
+                            ),
+                        ),
                     )
                 }
                 if (!onLicences) BottomBar(navController)
@@ -302,7 +319,12 @@ private fun AppRoot(
         NavHost(
             navController = navController,
             startDestination = HomeGraph,
-            modifier = Modifier.padding(innerPadding),
+            // Consume what the bars already cover, so the keyboard only adds the part above them:
+            // a scrolling screen then shrinks to fit and can bring its focused field into view.
+            modifier = Modifier
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
+                .imePadding(),
         ) {
             navigation<HomeGraph>(startDestination = HomeRoute) {
                 composable<HomeRoute> {
