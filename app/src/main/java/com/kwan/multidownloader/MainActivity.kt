@@ -447,6 +447,7 @@ private fun AppRoot(
                         onOpenFolder = { navController.navigate(FolderRoute(it.bucketId, it.name)) },
                         onSeeAllDownloads = { navController.navigate(DownloadedTracksRoute) },
                         onOpenPlaylist = { navController.navigate(PlaylistRoute(it)) },
+                        downloadsViewModel = downloadsViewModel,
                     )
                 }
                 composable<FolderRoute> { entry ->

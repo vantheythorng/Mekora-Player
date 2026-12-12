@@ -265,6 +265,7 @@
     <string name="queue_remove">ដកចេញពី បន្ទាប់ទៀត</string>
     <string name="queue_reorder">អូសដើម្បីរៀបលំដាប់ឡើងវិញ</string>
     <string name="queue_playing">កំពុងចាក់</string>
+    <string name="home_recently_played">បានចាក់ថ្មីៗ</string>
     <string name="home_recent">ការទាញយកថ្មីៗ</string>
     <string name="home_see_all">មើលទាំងអស់</string>
     <string name="home_all_downloads">ការទាញយកទាំងអស់</string>

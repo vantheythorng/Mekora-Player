@@ -49,7 +49,9 @@ Share a link from any app, pick MP3 or video, and the file lands in your Music o
 
 ### Home
 
-- **Recent downloads**: hold one for Play next or Add to queue. **See all** lists every download as a track list.
+- **Recently played**: the last 10 songs played, downloads and phone files, newest first.
+- **Recent downloads**: **See all** lists every download as a track list.
+- Hold a song in either row for Play next, Add to queue, Share, Clip audio and, for a download, Delete.
 - **Playlists**: Favorites, your own playlists and a "+ New playlist" card.
 - **Your phone's music folders** (MP3, M4A, AAC, FLAC, OGG, WAV) with their cover art, and saved Clips first. The app plays and clips them but never changes them.
 

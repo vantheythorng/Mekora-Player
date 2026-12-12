@@ -30,14 +30,12 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -82,12 +80,18 @@ import com.kwan.multidownloader.ui.components.LocalGlassEnabled
 import com.kwan.multidownloader.ui.components.LocalTopContentPadding
 import com.kwan.multidownloader.ui.components.MediaThumbnail
 import com.kwan.multidownloader.ui.components.dropUnlessResumed
+import com.kwan.multidownloader.ui.downloads.DownloadsViewModel
+import com.kwan.multidownloader.ui.downloads.RowAction
+import com.kwan.multidownloader.ui.downloads.mediaActions
+import com.kwan.multidownloader.ui.downloads.rowActions
 import com.kwan.multidownloader.ui.player.PlaylistNameDialog
 import org.koin.androidx.compose.koinViewModel
 
 /**
- * The Home tab: a row of recent downloads (See all opens Library), then the phone's folders that
- * hold audio. Listing the phone's audio needs a permission, asked for here with a card.
+ * The Home tab: rows of recently played songs and recent downloads (See all opens Library),
+ * playlists, then the phone's folders that hold audio. Listing the phone's audio needs a
+ * permission, asked for here with a card. Holding a song opens a short menu (see [homeActions]);
+ * its Clip audio sheet comes from [downloadsViewModel], shown at the app root.
  */
 @Composable
 fun HomeTab(
@@ -97,15 +101,36 @@ fun HomeTab(
     onOpenFolder: (DeviceFolder) -> Unit,
     onSeeAllDownloads: () -> Unit,
     onOpenPlaylist: (id: Long) -> Unit,
+    downloadsViewModel: DownloadsViewModel,
     modifier: Modifier = Modifier,
     viewModel: HomeTabViewModel = koinViewModel(),
 ) {
     val allowed by viewModel.allowed.collectAsStateWithLifecycle()
     val recent by viewModel.recent.collectAsStateWithLifecycle()
+    val recentlyPlayed by viewModel.recentlyPlayed.collectAsStateWithLifecycle()
     val folders by viewModel.folders.collectAsStateWithLifecycle()
     val clips = viewModel.clips.collectAsStateWithLifecycle().value?.copy(name = stringResource(R.string.home_clips))
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
     var naming by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    fun downloadActions(item: DownloadEntity) = homeActions(
+        rowActions(
+            item,
+            downloadsViewModel,
+            context,
+            onAddToQueue = { it.toPlayable()?.let { m -> onAddToQueue(listOf(m)) } },
+            onPlayNext = { it.toPlayable()?.let { m -> onPlayNext(listOf(m)) } },
+        ),
+    )
+    fun phoneFileActions(media: PlayableMedia) = homeActions(
+        mediaActions(
+            media,
+            context,
+            onAddToQueue = { onAddToQueue(listOf(it)) },
+            onPlayNext = { onPlayNext(listOf(it)) },
+            onClip = downloadsViewModel::startClip,
+        ),
+    )
 
     LifecycleResumeEffect(viewModel) {
         viewModel.refreshPermission()
@@ -123,6 +148,21 @@ fun HomeTab(
             fullWidth { PermissionCard(permission = viewModel.permission, onResult = viewModel::refreshPermission) }
         }
 
+        if (recentlyPlayed.isNotEmpty()) {
+            fullWidth { SectionHeader(stringResource(R.string.home_recently_played)) }
+            fullWidth {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(recentlyPlayed, key = { it.media.id }) { song ->
+                        PlayedCard(
+                            song.media,
+                            onClick = { onPlay(listOf(song.media), 0) },
+                            actions = { song.download?.let(::downloadActions) ?: phoneFileActions(song.media) },
+                        )
+                    }
+                }
+            }
+        }
+
         if (recent.isNotEmpty()) {
             fullWidth {
                 SectionHeader(stringResource(R.string.home_recent)) {
@@ -136,8 +176,7 @@ fun HomeTab(
                         RecentCard(
                             item,
                             onClick = { media?.let { onPlay(listOf(it), 0) } },
-                            onPlayNext = { media?.let { onPlayNext(listOf(it)) } },
-                            onAddToQueue = { media?.let { onAddToQueue(listOf(it)) } },
+                            actions = { downloadActions(item) },
                         )
                     }
                 }
@@ -312,14 +351,39 @@ private fun PermissionCard(permission: String, onResult: () -> Unit) {
     }
 }
 
-/** Tap to play; hold for a menu with Play next and Add to queue, shown under the cover. */
+/** A recent download. */
 @Composable
-private fun RecentCard(item: DownloadEntity, onClick: () -> Unit, onPlayNext: () -> Unit, onAddToQueue: () -> Unit) {
+private fun RecentCard(item: DownloadEntity, onClick: () -> Unit, actions: () -> List<RowAction>) {
+    SongCard(item.title ?: item.sourceUrl, item.type.extension.uppercase(), onClick, actions) { art ->
+        MediaThumbnail(item, art, cornerRadius = 12.dp, iconSize = 40.dp)
+    }
+}
+
+/** A recently played song, download or phone file: the same card, with its artist when known. */
+@Composable
+private fun PlayedCard(media: PlayableMedia, onClick: () -> Unit, actions: () -> List<RowAction>) {
+    SongCard(media.title, media.artist?.takeIf { it.isNotBlank() } ?: media.formatLabel, onClick, actions) { art ->
+        MediaThumbnail(media, art, cornerRadius = 12.dp, iconSize = 40.dp)
+    }
+}
+
+/**
+ * A song in one of Home's rows. Tap to play; hold for a menu of [actions], shown under the cover.
+ * They're made when the menu opens, so each row doesn't build every card's menu up front.
+ */
+@Composable
+private fun SongCard(
+    title: String,
+    detail: String,
+    onClick: () -> Unit,
+    actions: () -> List<RowAction>,
+    art: @Composable (Modifier) -> Unit,
+) {
     var menuOpen by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
     CaptionCard(
-        title = item.title ?: item.sourceUrl,
-        detail = item.type.extension.uppercase(),
+        title = title,
+        detail = detail,
         modifier = Modifier
             .width(RecentCardWidth)
             .combinedClickable(
@@ -333,30 +397,39 @@ private fun RecentCard(item: DownloadEntity, onClick: () -> Unit, onPlayNext: ()
         artModifier = Modifier.size(RecentCardWidth),
         overlay = {
             AppDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.queue_play_next)) },
-                    leadingIcon = { Icon(Icons.Filled.PlayArrow, contentDescription = null) },
-                    onClick = {
-                        menuOpen = false
-                        onPlayNext()
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.action_add_to_queue)) },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, contentDescription = null) },
-                    onClick = {
-                        menuOpen = false
-                        onAddToQueue()
-                    },
-                )
+                if (menuOpen) {
+                    actions().forEach { action ->
+                        DropdownMenuItem(
+                            text = { Text(stringResource(action.labelRes)) },
+                            leadingIcon = { Icon(action.icon, contentDescription = null) },
+                            onClick = {
+                                menuOpen = false
+                                action.onClick()
+                            },
+                        )
+                    }
+                }
             }
         },
-    ) { art ->
-        MediaThumbnail(item, art, cornerRadius = 12.dp, iconSize = 40.dp)
-    }
+        art = art,
+    )
 }
 
 private val RecentCardWidth = 140.dp
+
+/**
+ * Home's hold menu: a song's ⋮ menu cut down to Play next, Add to queue, Share, Clip audio and,
+ * for a download, Delete (phone files are never changed). In the ⋮ menu's order.
+ */
+private fun homeActions(all: List<RowAction>): List<RowAction> = all.filter { it.labelRes in HomeActionLabels }
+
+private val HomeActionLabels = setOf(
+    R.string.queue_play_next,
+    R.string.action_add_to_queue,
+    R.string.action_share,
+    R.string.action_clip,
+    R.string.action_delete,
+)
 
 @Composable
 private fun FolderCard(folder: DeviceFolder, onClick: () -> Unit, fallback: ImageVector = Icons.Filled.Folder) {

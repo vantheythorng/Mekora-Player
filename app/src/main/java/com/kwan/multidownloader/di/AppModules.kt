@@ -6,6 +6,7 @@ import com.kwan.multidownloader.data.DownloadPaths
 import com.kwan.multidownloader.data.DownloadRepository
 import com.kwan.multidownloader.data.MediaStoreSaver
 import com.kwan.multidownloader.data.PlaylistRepository
+import com.kwan.multidownloader.data.RecentPlayRepository
 import com.kwan.multidownloader.data.db.AppDatabase
 import com.kwan.multidownloader.data.device.DeviceMediaRepository
 import com.kwan.multidownloader.data.settings.SettingsRepository
@@ -54,6 +55,7 @@ val dataModule = module {
     }
     single { get<AppDatabase>().downloadDao() }
     single { get<AppDatabase>().playlistDao() }
+    single { get<AppDatabase>().recentPlayDao() }
     singleOf(::SettingsRepository)
     singleOf(::MediaStoreSaver)
     singleOf(::DownloadPaths)
@@ -62,6 +64,7 @@ val dataModule = module {
     singleOf(::PlayerConnection)
     singleOf(::DeviceMediaRepository)
     singleOf(::PlaylistRepository)
+    singleOf(::RecentPlayRepository)
 }
 
 val engineModule = module {

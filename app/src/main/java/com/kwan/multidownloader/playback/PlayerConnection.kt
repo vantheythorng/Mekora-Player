@@ -4,11 +4,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.os.Bundle
 import android.os.SystemClock
-import androidx.core.os.bundleOf
 import android.util.Log
 import androidx.annotation.OptIn
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.core.os.bundleOf
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -18,13 +18,14 @@ import androidx.media3.common.util.Util
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
+import com.kwan.multidownloader.data.RecentPlayRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 /**
  * What the player has loaded: [queue] in play order, the current one's place in it, whether to
@@ -93,7 +94,7 @@ sealed interface SleepTimer {
  * Call from the main thread.
  */
 @OptIn(UnstableApi::class)
-class PlayerConnection(private val context: Context) {
+class PlayerConnection(private val context: Context, private val recentPlays: RecentPlayRepository) {
     private val _state = MutableStateFlow<PlayerState?>(null)
     /** What's loaded, or null when nothing is. */
     val state: StateFlow<PlayerState?> = _state.asStateFlow()
@@ -112,8 +113,14 @@ class PlayerConnection(private val context: Context) {
     private val scope = MainScope()
     private var sleepJob: Job? = null
 
+    /** The last song noted in Recently played, so pausing and playing it again doesn't count twice. */
+    private var lastPlayedId: String? = null
+
     private val listener = object : Player.Listener {
-        override fun onEvents(player: Player, events: Player.Events) = publish(player)
+        override fun onEvents(player: Player, events: Player.Events) {
+            publish(player)
+            notePlayed(player)
+        }
 
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
             // "End of track" has done its job: pausing once is all it was for.
@@ -381,6 +388,16 @@ class PlayerConnection(private val context: Context) {
         controller = null
         _player.value = null
         _state.value = null
+    }
+
+    /** Notes the current song in Recently played once it starts playing. */
+    private fun notePlayed(player: Player) {
+        if (!player.isPlaying) return
+        val item = player.currentMediaItem ?: return
+        if (item.mediaId == lastPlayedId) return
+        lastPlayedId = item.mediaId
+        val media = item.toPlayable()
+        scope.launch { recentPlays.record(media) }
     }
 
     private fun publish(player: Player) {

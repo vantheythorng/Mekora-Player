@@ -102,4 +102,8 @@ Spec: [SPEC.md](SPEC.md)
     - Galaxy S10+, Android 12, MP3 source: range, Preview stopping at the end, Send → share sheet, 11 s clip = 188 KB AAC 131 kbps, nothing new in Music / Movies / Download
     - Not tested yet: the clip's name on a device, an MP4 source, cancelling mid-export, a receiving app (WhatsApp, Telegram)
     - 2026-12-12: phone files too, from a folder's ⋮ and the player's ⋮ while one plays (`ClipSource`: a download or a phone file); the clip is named after the title, and the original is never changed. Not yet tried on a device.
+- [x] ~~**Recently played on Home** - a row above Recent downloads with the last 10 songs played (downloads and phone files), newest first; tap plays it, hold for Play next and Add to queue~~ (2026-12-12)
+    - Done in code: `recent_plays` table (Room v4, auto-migration 3→4); the player notes a song when it starts playing, once per song in a row; keeps 30; a deleted download leaves it, a renamed one shows its new name
+    - Holding a song in either Home row: Play next, Add to queue, Share, Clip audio, and Delete for a download (the ⋮ menu's actions, cut down; phone files have no Delete)
+    - Not tested yet: on a device; the 3→4 migration test (androidTest doesn't build here: `ui-test-junit4` has no version)
 - Preview player dropped (2026-10-30): Downloads' Open hands the file to the user's own player

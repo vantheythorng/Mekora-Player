@@ -55,6 +55,22 @@ class MigrationTest {
         }
     }
 
+    @Test fun v3_to_v4_keeps_playlists_and_adds_recent_plays() {
+        helper.createDatabase(TEST_DB, 3).use { db ->
+            db.execSQL("INSERT INTO playlists (id, name, systemKey, createdAt) VALUES (1, 'Mine', NULL, 1)")
+        }
+        helper.runMigrationsAndValidate(TEST_DB, 4, true).use { db ->
+            db.query("SELECT name FROM playlists WHERE id = 1").use { c ->
+                assertTrue(c.moveToFirst())
+                assertEquals("Mine", c.getString(0))
+            }
+            db.query("SELECT COUNT(*) FROM recent_plays").use { c ->
+                assertTrue(c.moveToFirst())
+                assertEquals(0, c.getInt(0))
+            }
+        }
+    }
+
     private companion object {
         const val TEST_DB = "migration-test"
     }

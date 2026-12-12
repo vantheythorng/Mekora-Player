@@ -4,11 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kwan.multidownloader.data.DownloadRepository
 import com.kwan.multidownloader.data.PlaylistRepository
+import com.kwan.multidownloader.data.RecentPlayRepository
 import com.kwan.multidownloader.data.db.DownloadEntity
 import com.kwan.multidownloader.data.db.PlaylistSummary
 import com.kwan.multidownloader.data.device.DeviceFolder
 import com.kwan.multidownloader.data.device.DeviceMediaRepository
 import com.kwan.multidownloader.domain.Status
+import com.kwan.multidownloader.playback.PlayableMedia
+import com.kwan.multidownloader.playback.toPlayable
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,9 +24,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** The Home tab: recent finished downloads, and the phone's audio folders once allowed. */
+/** A song in Recently played, with its download when it is one (for that download's menu). */
+data class PlayedSong(val media: PlayableMedia, val download: DownloadEntity?)
+
+/** The Home tab: recently played, recent finished downloads, playlists, and the phone's audio folders once allowed. */
 class HomeTabViewModel(
     downloads: DownloadRepository,
+    recentPlays: RecentPlayRepository,
     private val device: DeviceMediaRepository,
     private val playlistRepository: PlaylistRepository,
 ) : ViewModel() {
@@ -39,9 +46,25 @@ class HomeTabViewModel(
         _allowed.value = device.hasPermission()
     }
 
+    private val finished = downloads.observe(Status.COMPLETED)
+
     /** The newest finished downloads, newest first. */
-    val recent: StateFlow<List<DownloadEntity>> = downloads.observe(Status.COMPLETED)
+    val recent: StateFlow<List<DownloadEntity>> = finished
         .map { all -> all.filter { it.contentUri != null }.sortedByDescending { it.completedAt ?: it.createdAt }.take(RECENT_COUNT) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /**
+     * The songs played last, newest first. A download shows as it is now (a rename shows) and
+     * only while it's still a finished file; a phone file as it was when played.
+     */
+    val recentlyPlayed: StateFlow<List<PlayedSong>> = recentPlays.observe()
+        .combine(finished) { plays, done ->
+            val byId = done.associateBy { it.id }
+            plays.mapNotNull { media ->
+                val downloadId = media.downloadId ?: return@mapNotNull PlayedSong(media, download = null)
+                byId[downloadId]?.let { download -> download.toPlayable()?.let { PlayedSong(it, download) } }
+            }.take(RECENT_COUNT)
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Saved clips, shown first among the folders even without the permission; null while there are none. */

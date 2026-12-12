@@ -271,6 +271,7 @@
     <string name="queue_remove">Remove from Up next</string>
     <string name="queue_reorder">Drag to reorder</string>
     <string name="queue_playing">Playing</string>
+    <string name="home_recently_played">Recently played</string>
     <string name="home_recent">Recent downloads</string>
     <string name="home_see_all">See all</string>
     <string name="home_all_downloads">All downloads</string>

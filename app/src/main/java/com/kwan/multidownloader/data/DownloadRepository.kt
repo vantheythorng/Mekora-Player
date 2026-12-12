@@ -4,6 +4,7 @@ import androidx.core.net.toUri
 import com.kwan.multidownloader.data.db.DownloadDao
 import com.kwan.multidownloader.data.db.DownloadEntity
 import com.kwan.multidownloader.data.db.PlaylistDao
+import com.kwan.multidownloader.data.db.RecentPlayDao
 import com.kwan.multidownloader.domain.FileNames
 import com.kwan.multidownloader.domain.MediaInfo
 import com.kwan.multidownloader.domain.MediaType
@@ -23,6 +24,7 @@ class DownloadRepository(
     private val paths: DownloadPaths,
     private val notifications: DownloadNotifications,
     private val playlists: PlaylistDao,
+    private val recentPlays: RecentPlayDao,
 ) {
     fun observeAll(): Flow<List<DownloadEntity>> = dao.observeAll()
 
@@ -123,8 +125,9 @@ class DownloadRepository(
         if (deleteFile) entity.contentUri?.let { saver.delete(it.toUri()) }
         paths.deleteTemp(id)
         notifications.cancelResult(id)
-        // Playlists keep only what's in the app; the song leaves every one of them.
+        // Playlists and Recently played keep only what's in the app; the song leaves them.
         playlists.removeFromAll(PlayableMedia.downloadMediaId(id))
+        recentPlays.remove(PlayableMedia.downloadMediaId(id))
         dao.delete(id)
     }
 }
