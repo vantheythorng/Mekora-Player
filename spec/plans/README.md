@@ -10,6 +10,7 @@ Plans for work in progress, kept in the repo so any session can pick them up. Bu
 6. [language-khmer.md](language-khmer.md): a Language setting, English (default) or Khmer, with flags; the app ignores the phone's language; Khmer translation of every string (draft, needs a native speaker's review). Committed (13cebf2).
 7. [first-run-setup.md](first-run-setup.md): on a new install (and the first start after updating to it), a step-by-step setup (language, theme, glass, bottom bar, app icon, background battery use, then the personal-use notice) before the app opens. Committed.
 8. [app-icon.md](app-icon.md): the app icon redrawn as vectors, Default (coral on navy) or Monochrome (slate on obsidian), with a real themed-icon layer; chosen in setup or Settings. Committed.
+9. [settings-pages.md](settings-pages.md): Settings as a short list of rows (Downloads, Sharing, Appearance, Language, Downloader, Privacy, About), each showing its current values and opening its own page. Built, not committed.
 
 ## State (updated 2026-12-12)
 

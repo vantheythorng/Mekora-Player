@@ -127,6 +127,8 @@ import com.kwan.multidownloader.ui.player.PlayerViewModel
 import com.kwan.multidownloader.ui.settings.AppIcon
 import com.kwan.multidownloader.ui.settings.GlassScreen
 import com.kwan.multidownloader.ui.settings.LicencesScreen
+import com.kwan.multidownloader.ui.settings.SettingsPage
+import com.kwan.multidownloader.ui.settings.SettingsPageScreen
 import com.kwan.multidownloader.ui.settings.SettingsScreen
 import com.kwan.multidownloader.ui.setup.SetupScreen
 import com.kwan.multidownloader.ui.theme.AppTheme
@@ -167,24 +169,43 @@ object DownloadRoute
 @Serializable
 object LibraryRoute
 
+/** The Settings tab's own back stack: the list, its pages, and Glass and Licences under them. */
+@Serializable
+object SettingsGraph
+
+/** The Settings list. */
 @Serializable
 object SettingsRoute
 
-/** Opened from Settings → About; not a bottom-bar tab. */
+/** A page of settings, opened from the list; the top bar shows its title. */
+@Serializable
+data class SettingsPageRoute(val page: SettingsPage)
+
+/** Opened from Settings → About. */
 @Serializable
 object LicencesRoute
 
-/** Opened from Settings → Appearance; the Settings tab stays selected. */
+/** Opened from Settings → Appearance. */
 @Serializable
 object GlassRoute
 
-private data class TopLevelRoute(val route: Any, val labelRes: Int, val icon: ImageVector, val titleRes: Int = labelRes)
+/**
+ * A bottom-bar tab. [route] is its screen or its graph; [start] is the screen tapping the tab
+ * again goes back to, for a tab with screens under it.
+ */
+private data class TopLevelRoute(
+    val route: Any,
+    val labelRes: Int,
+    val icon: ImageVector,
+    val titleRes: Int = labelRes,
+    val start: Any = route,
+)
 
 private val topLevelRoutes = listOf(
-    TopLevelRoute(HomeGraph, R.string.nav_home, Icons.Filled.Home, titleRes = R.string.app_name),
+    TopLevelRoute(HomeGraph, R.string.nav_home, Icons.Filled.Home, titleRes = R.string.app_name, start = HomeRoute),
     TopLevelRoute(DownloadRoute, R.string.nav_download, Icons.Filled.Download),
     TopLevelRoute(LibraryRoute, R.string.nav_library, Icons.Filled.VideoLibrary),
-    TopLevelRoute(SettingsRoute, R.string.nav_settings, Icons.Filled.Settings),
+    TopLevelRoute(SettingsGraph, R.string.nav_settings, Icons.Filled.Settings, start = SettingsRoute),
 )
 
 class MainActivity : ComponentActivity() {
@@ -298,9 +319,12 @@ private fun AppRoot(
     val folder = backStackEntry?.takeIf { destination?.hasRoute(FolderRoute::class) == true }?.toRoute<FolderRoute>()
     // Screens opened from a tab get a back arrow: Licences (from Settings) and a folder (from Home).
     val onDownloadedTracks = destination?.hasRoute(DownloadedTracksRoute::class) == true
-    val nested = onLicences || onGlass || folder != null || onDownloadedTracks
+    val settingsPage = backStackEntry?.takeIf { destination?.hasRoute(SettingsPageRoute::class) == true }
+        ?.toRoute<SettingsPageRoute>()?.page
+    val nested = onLicences || onGlass || folder != null || onDownloadedTracks || settingsPage != null
     val title = folder?.name ?: stringResource(
         when {
+            settingsPage != null -> settingsPage.titleRes
             onLicences -> R.string.licences_title
             onGlass -> R.string.settings_glass
             onDownloadedTracks -> R.string.home_all_downloads
@@ -514,17 +538,23 @@ private fun AppRoot(
                     onPlayNext = { items -> playNext(items.mapNotNull { it.toPlayable() }) },
                 )
             }
-            composable<SettingsRoute> {
-                SettingsScreen(
-                    onOpenLicences = { navController.navigate(LicencesRoute) },
-                    onOpenGlass = { navController.navigate(GlassRoute) },
-                )
-            }
-            composable<GlassRoute> {
-                GlassScreen()
-            }
-            composable<LicencesRoute> {
-                LicencesScreen()
+            navigation<SettingsGraph>(startDestination = SettingsRoute) {
+                composable<SettingsRoute> {
+                    SettingsScreen(onOpenPage = { navController.navigate(SettingsPageRoute(it)) })
+                }
+                composable<SettingsPageRoute> { entry ->
+                    SettingsPageScreen(
+                        page = entry.toRoute<SettingsPageRoute>().page,
+                        onOpenGlass = { navController.navigate(GlassRoute) },
+                        onOpenLicences = { navController.navigate(LicencesRoute) },
+                    )
+                }
+                composable<GlassRoute> {
+                    GlassScreen()
+                }
+                composable<LicencesRoute> {
+                    LicencesScreen()
+                }
             }
         }
         }
@@ -619,9 +649,13 @@ private fun AppRoot(
 private fun BottomBar(navController: NavHostController, modifier: Modifier = Modifier) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
-    // Glass is a Settings page, so the Settings tab stays selected on it.
-    fun isSelected(item: TopLevelRoute) = destination?.hierarchy?.any { it.hasRoute(item.route::class) } == true ||
-        (item.route == SettingsRoute && destination?.hasRoute(GlassRoute::class) == true)
+    // A tab's graph holds the screens under it, so the tab stays selected on them.
+    fun isSelected(item: TopLevelRoute) = destination?.hierarchy?.any { it.hasRoute(item.route::class) } == true
+    // Another tab: its last screen. This tab again: back to its first screen (Home, the Settings list).
+    fun onTab(item: TopLevelRoute) {
+        if (isSelected(item)) navController.popBackStack(item.start, inclusive = false)
+        else navController.navigateTopLevel(item.route)
+    }
 
     when (LocalBottomBarStyle.current) {
         BottomBarStyle.FLOATING -> FloatingNavigationBar(
@@ -632,7 +666,7 @@ private fun BottomBar(navController: NavHostController, modifier: Modifier = Mod
             topLevelRoutes.forEach { item ->
                 FloatingNavigationBarItem(
                     selected = isSelected(item),
-                    onClick = { navController.navigateTopLevel(item.route) },
+                    onClick = { onTab(item) },
                     icon = item.icon,
                     label = stringResource(item.labelRes),
                 )
@@ -642,7 +676,7 @@ private fun BottomBar(navController: NavHostController, modifier: Modifier = Mod
             topLevelRoutes.forEach { item ->
                 CompactNavigationBarItem(
                     selected = isSelected(item),
-                    onClick = { navController.navigateTopLevel(item.route) },
+                    onClick = { onTab(item) },
                     icon = item.icon,
                     label = stringResource(item.labelRes),
                 )
@@ -652,7 +686,7 @@ private fun BottomBar(navController: NavHostController, modifier: Modifier = Mod
             topLevelRoutes.forEach { item ->
                 NavigationBarItem(
                     selected = isSelected(item),
-                    onClick = { navController.navigateTopLevel(item.route) },
+                    onClick = { onTab(item) },
                     icon = { Icon(item.icon, contentDescription = null) },
                     label = { Text(stringResource(item.labelRes)) },
                     colors = NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.softTint),
