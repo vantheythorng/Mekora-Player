@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
@@ -58,6 +59,16 @@ val LocalAppBackdrop = staticCompositionLocalOf<HazeState?> { null }
 /** The saved glass settings, for surfaces that adjust them (a sheet keeps a minimum tint). */
 val LocalGlassSettings = staticCompositionLocalOf { GlassSettings() }
 
+/**
+ * The colour glass is tinted toward: the page colour in dark, white in light (the page is grey with
+ * glass on, see the theme), so panels read as lighter panes. Unspecified outside [ProvideGlass].
+ */
+val LocalGlassTint = staticCompositionLocalOf<Color> { Color.Unspecified }
+
+/** [LocalGlassTint], or the surface outside [ProvideGlass]. */
+@Composable
+internal fun glassTintBase(): Color = LocalGlassTint.current.takeOrElse { MaterialTheme.colorScheme.surface }
+
 /** The page colour behind in-screen glass, for its local backdrop: the surface, or a sheet's colour. */
 val LocalGlassPageColor = staticCompositionLocalOf<Color> { Color.Unspecified }
 
@@ -68,8 +79,9 @@ val LocalGlassPageColor = staticCompositionLocalOf<Color> { Color.Unspecified }
 @Composable
 fun ProvideGlass(settings: GlassSettings, backdrop: HazeState?, content: @Composable () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    // Tinting with the page colour keeps text on glass readable: white-ish in light, near-black in dark.
-    val tintBase = colors.surface
+    // Text on glass stays readable over a tint toward the page colour in dark (near-black) and
+    // toward white in light, where the page is grey.
+    val tintBase = if (colors.surface.luminance() > 0.5f) colors.surfaceContainerLowest else colors.surface
     val style = remember(settings, tintBase) { appGlassStyle(settings, tintBase) }
     // Reduce transparency's opaque base is the app's page colour, not the phone's light or dark.
     // Increase contrast isn't passed on: Haze's version also forces the shine back on, so
@@ -86,6 +98,7 @@ fun ProvideGlass(settings: GlassSettings, backdrop: HazeState?, content: @Compos
         LocalGlassSettings provides settings,
         LocalAppBackdrop provides backdrop,
         LocalGlassStyle provides style,
+        LocalGlassTint provides tintBase,
         content = content,
     )
 }

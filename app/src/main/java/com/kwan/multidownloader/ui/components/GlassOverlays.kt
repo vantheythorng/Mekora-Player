@@ -75,7 +75,7 @@ private const val OverlayMinTint = 0.6f
 /** The glass style for a sheet or dialog of [shape], remembered. */
 @Composable
 private fun rememberOverlayStyle(shape: RoundedCornerShape): GlassStyle {
-    val surface = MaterialTheme.colorScheme.surface
+    val surface = glassTintBase()
     val tint = maxOf(LocalGlassSettings.current.tint, OverlayMinTint)
     return remember(shape, surface, tint) {
         GlassStyle {

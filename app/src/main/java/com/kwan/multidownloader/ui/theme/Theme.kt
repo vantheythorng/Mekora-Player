@@ -97,6 +97,8 @@ fun MultiDownloaderTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Wallpaper colours (Android 12+); off by default so the Slate & Obsidian scheme is used.
     dynamicColor: Boolean = false,
+    // The glass look is on: in light, the page steps down from near-white (see withGlassPage).
+    glass: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -110,9 +112,29 @@ fun MultiDownloaderTheme(
     }
 
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = if (glass && !darkTheme) colorScheme.withGlassPage() else colorScheme,
         typography = Typography,
         content = content
+    )
+}
+
+/**
+ * Light glass: the page (background and surface) takes the light grey of [ColorScheme.surfaceContainerHigh],
+ * because glass over near-white has nothing to show; the glass itself is tinted toward
+ * [ColorScheme.surfaceContainerLowest] (white), so panels read as lighter panes over the page.
+ * Fills drawn on the page (artwork placeholders, the Favorites tile, the search field, filled
+ * cards) were about the page's grey and vanished into it, so they turn white too.
+ */
+private fun ColorScheme.withGlassPage(): ColorScheme {
+    val page = surfaceContainerHigh
+    val fill = surfaceContainerLowest
+    return copy(
+        background = page,
+        surface = page,
+        surfaceVariant = fill,
+        primaryContainer = fill,
+        surfaceContainerHigh = fill,
+        surfaceContainerHighest = fill,
     )
 }
 

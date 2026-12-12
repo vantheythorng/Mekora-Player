@@ -128,7 +128,7 @@ fun BoxScope.BottomEdgeBlur(backdrop: HazeState) = Blur(backdrop, fadeUpWithin =
 @Composable
 private fun BoxScope.Blur(backdrop: HazeState, fadeUpWithin: Boolean) {
     val settings = LocalGlassSettings.current.clamped()
-    val surface = MaterialTheme.colorScheme.surface
+    val surface = glassTintBase()
     val fadePx = with(LocalDensity.current) { BarBlurFade.toPx() }
     var barHeightPx by remember { mutableIntStateOf(0) }
     val radius = (if (settings.look == GlassLook.CLEAR) BarBlurClear else BarBlurFrosted) * settings.blur

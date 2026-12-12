@@ -36,5 +36,10 @@ fun AppTheme(
         activity?.enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
     }
 
-    MultiDownloaderTheme(darkTheme = dark, dynamicColor = settings?.dynamicColor ?: Settings().dynamicColor, content = content)
+    MultiDownloaderTheme(
+        darkTheme = dark,
+        dynamicColor = settings?.dynamicColor ?: Settings().dynamicColor,
+        glass = settings?.glass?.enabled ?: Settings().glass.enabled,
+        content = content,
+    )
 }
