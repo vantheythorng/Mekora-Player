@@ -46,6 +46,8 @@ class DownloadedTracksViewModel(downloads: DownloadRepository) : ViewModel() {
 fun DownloadedTracksScreen(
     downloadsViewModel: DownloadsViewModel,
     onPlay: (items: List<PlayableMedia>, startIndex: Int) -> Unit,
+    /** Play all: always starts the list, even when its first song is already playing. */
+    onPlayAll: (List<PlayableMedia>) -> Unit,
     onAddToQueue: (List<PlayableMedia>) -> Unit,
     onPlayNext: (List<PlayableMedia>) -> Unit,
     modifier: Modifier = Modifier,
@@ -69,6 +71,7 @@ fun DownloadedTracksScreen(
             TrackList(
                 tracks = loaded.mapNotNull { it.toPlayable() },
                 onPlay = onPlay,
+                onPlayAll = onPlayAll,
                 actionsFor = { media ->
                     byId[media.id]?.let { item ->
                         rowActions(

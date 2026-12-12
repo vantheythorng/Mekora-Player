@@ -108,4 +108,6 @@ Spec: [SPEC.md](SPEC.md)
     - Not tested yet: on a device; the 3→4 migration test (androidTest doesn't build here: `ui-test-junit4` has no version)
 - [x] ~~**Confirm Delete** - every download Delete (Library ⋮, Home's hold menu, failed rows, and the selection bar) asks first: "Do you want to delete?" with what happens to the file; Delete in red, Cancel keeps the selection~~ (2026-12-12)
     - Not tested on a device yet
+- [x] ~~**Now playing mark** - the song in the player shows moving bars over its cover in every list and Home card (resting while paused); the queue's marker moves too; tapping that song opens the full-screen player instead of starting it over (Play all still starts the list)~~ (2026-12-12)
+    - Not tested on a device yet
 - Preview player dropped (2026-10-30): Downloads' Open hands the file to the user's own player

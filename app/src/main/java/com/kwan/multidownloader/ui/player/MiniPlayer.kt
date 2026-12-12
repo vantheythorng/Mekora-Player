@@ -65,7 +65,7 @@ fun MiniPlayer(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                MediaThumbnail(media, Modifier.size(44.dp))
+                MediaThumbnail(media, Modifier.size(44.dp), markPlaying = false)
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         media.title,

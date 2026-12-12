@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DragHandle
-import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,12 +32,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kwan.multidownloader.R
 import com.kwan.multidownloader.ui.components.AppBottomSheet
 import com.kwan.multidownloader.ui.components.LocalGlassEnabled
+import com.kwan.multidownloader.ui.components.LocalPlayingMedia
 import com.kwan.multidownloader.ui.components.MediaThumbnail
+import com.kwan.multidownloader.ui.components.NowPlayingBars
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
@@ -112,7 +115,7 @@ fun QueueSheet(
                             } else {
                                 Spacer(Modifier.width(12.dp))
                             }
-                            MediaThumbnail(entry.media, Modifier.size(40.dp))
+                            MediaThumbnail(entry.media, Modifier.size(40.dp), markPlaying = false)
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     entry.media.title,
@@ -130,12 +133,16 @@ fun QueueSheet(
                                 )
                             }
                             if (current) {
-                                // Same width as the ✕ button, so titles line up.
-                                Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        Icons.Filled.GraphicEq,
-                                        contentDescription = stringResource(R.string.queue_playing),
-                                        tint = MaterialTheme.colorScheme.primary,
+                                // Same width as the ✕ button, so titles line up. Moving bars while it plays.
+                                val label = stringResource(R.string.queue_playing)
+                                Box(
+                                    modifier = Modifier.size(48.dp).semantics { contentDescription = label },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    NowPlayingBars(
+                                        moving = LocalPlayingMedia.current?.moving == true,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(18.dp),
                                     )
                                 }
                             } else {

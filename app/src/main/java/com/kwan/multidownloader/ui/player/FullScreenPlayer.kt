@@ -182,6 +182,7 @@ fun FullScreenPlayer(
                         Modifier.widthIn(max = 360.dp).aspectRatio(1f),
                         cornerRadius = 16.dp,
                         iconSize = 64.dp,
+                        markPlaying = false,
                     )
                 }
             }

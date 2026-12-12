@@ -104,7 +104,9 @@ import com.kwan.multidownloader.ui.components.FloatingNavigationBar
 import com.kwan.multidownloader.ui.components.FloatingNavigationBarItem
 import com.kwan.multidownloader.ui.components.LocalBottomBarStyle
 import com.kwan.multidownloader.ui.components.LocalBottomContentPadding
+import com.kwan.multidownloader.ui.components.LocalPlayingMedia
 import com.kwan.multidownloader.ui.components.LocalTopContentPadding
+import com.kwan.multidownloader.ui.components.PlayingMedia
 import com.kwan.multidownloader.ui.components.ProvideGlass
 import com.kwan.multidownloader.ui.components.dropUnlessResumed
 import com.kwan.multidownloader.ui.downloads.DownloadDialogs
@@ -332,6 +334,12 @@ private fun AppRoot(
         }
     }
 
+    // Tapping the song that's already in the player opens the full-screen player instead of
+    // starting it, or its list, over.
+    val play: (List<PlayableMedia>, Int) -> Unit = { items, startIndex ->
+        if (items.getOrNull(startIndex)?.id == nowPlaying?.media?.id) playerViewModel.expand()
+        else playerViewModel.play(items, startIndex)
+    }
     val resources = LocalResources.current
     val playNext: (List<PlayableMedia>) -> Unit = { items ->
         playerViewModel.playNext(items)
@@ -347,6 +355,7 @@ private fun AppRoot(
     // What the floating glass (bottom bar, mini player) bends: the screen content, recorded by the NavHost.
     val appBackdrop = rememberHazeState()
     CompositionLocalProvider(
+        LocalPlayingMedia provides nowPlaying?.let { PlayingMedia(it.media.id, moving = !it.showPlay) },
         LocalBottomBarStyle provides barStyle,
         LocalBottomContentPadding provides if (floating) bottomContentPadding + 8.dp else 0.dp,
     ) {
@@ -441,7 +450,7 @@ private fun AppRoot(
             navigation<HomeGraph>(startDestination = HomeRoute) {
                 composable<HomeRoute> {
                     HomeTab(
-                        onPlay = playerViewModel::play,
+                        onPlay = play,
                         onPlayNext = playNext,
                         onAddToQueue = addToQueue,
                         onOpenFolder = { navController.navigate(FolderRoute(it.bucketId, it.name)) },
@@ -453,7 +462,8 @@ private fun AppRoot(
                 composable<FolderRoute> { entry ->
                     FolderScreen(
                         bucketId = entry.toRoute<FolderRoute>().bucketId,
-                        onPlay = playerViewModel::play,
+                        onPlay = play,
+                        onPlayAll = { playerViewModel.play(it) },
                         onAddToQueue = addToQueue,
                         onPlayNext = playNext,
                         onClip = downloadsViewModel::startClip,
@@ -463,7 +473,8 @@ private fun AppRoot(
                 composable<DownloadedTracksRoute> {
                     DownloadedTracksScreen(
                         downloadsViewModel = downloadsViewModel,
-                        onPlay = playerViewModel::play,
+                        onPlay = play,
+                        onPlayAll = { playerViewModel.play(it) },
                         onAddToQueue = addToQueue,
                         onPlayNext = playNext,
                     )
@@ -474,7 +485,8 @@ private fun AppRoot(
                         playlistId = entry.toRoute<PlaylistRoute>().id,
                         onBack = popBack.dropUnlessResumed(entry),
                         onGone = popBack.dropUnlessResumed(entry),
-                        onPlay = playerViewModel::play,
+                        onPlay = play,
+                        onPlayAll = { playerViewModel.play(it) },
                         onAddToQueue = addToQueue,
                         onPlayNext = playNext,
                     )
@@ -497,7 +509,7 @@ private fun AppRoot(
             composable<LibraryRoute> {
                 DownloadsScreen(
                     viewModel = downloadsViewModel,
-                    onPlay = { item -> playerViewModel.play(listOfNotNull(item.toPlayable())) },
+                    onPlay = { item -> item.toPlayable()?.let { play(listOf(it), 0) } },
                     onAddToQueue = { items -> addToQueue(items.mapNotNull { it.toPlayable() }) },
                     onPlayNext = { items -> playNext(items.mapNotNull { it.toPlayable() }) },
                 )

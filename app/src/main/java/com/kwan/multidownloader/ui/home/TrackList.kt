@@ -46,6 +46,8 @@ import com.kwan.multidownloader.ui.downloads.RowMenu
 fun TrackList(
     tracks: List<PlayableMedia>,
     onPlay: (items: List<PlayableMedia>, startIndex: Int) -> Unit,
+    /** Play all: always starts the list, even when its first song is already playing. */
+    onPlayAll: (List<PlayableMedia>) -> Unit,
     actionsFor: (PlayableMedia) -> List<RowAction>,
     modifier: Modifier = Modifier,
 ) {
@@ -61,7 +63,7 @@ fun TrackList(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
-                AppButton(kind = ButtonKind.TONAL, onClick = { onPlay(tracks, 0) }, enabled = tracks.isNotEmpty()) {
+                AppButton(kind = ButtonKind.TONAL, onClick = { onPlayAll(tracks) }, enabled = tracks.isNotEmpty()) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text(stringResource(R.string.folder_play_all))

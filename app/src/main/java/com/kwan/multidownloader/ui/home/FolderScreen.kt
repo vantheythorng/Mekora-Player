@@ -50,6 +50,8 @@ class FolderViewModel(
 fun FolderScreen(
     bucketId: Long,
     onPlay: (items: List<PlayableMedia>, startIndex: Int) -> Unit,
+    /** Play all: always starts the list, even when its first song is already playing. */
+    onPlayAll: (List<PlayableMedia>) -> Unit,
     onAddToQueue: (List<PlayableMedia>) -> Unit,
     onPlayNext: (List<PlayableMedia>) -> Unit,
     onClip: (PlayableMedia) -> Unit,
@@ -73,6 +75,7 @@ fun FolderScreen(
     TrackList(
         tracks = loaded,
         onPlay = onPlay,
+        onPlayAll = onPlayAll,
         actionsFor = { media ->
             mediaActions(
                 media,

@@ -136,6 +136,8 @@ fun PlaylistScreen(
     onBack: () -> Unit,
     onGone: () -> Unit,
     onPlay: (items: List<PlayableMedia>, startIndex: Int) -> Unit,
+    /** Play all: always starts the list, even when its first song is already playing. */
+    onPlayAll: (List<PlayableMedia>) -> Unit,
     onAddToQueue: (List<PlayableMedia>) -> Unit,
     onPlayNext: (List<PlayableMedia>) -> Unit,
     modifier: Modifier = Modifier,
@@ -195,7 +197,7 @@ fun PlaylistScreen(
                     val playable = loaded.filter { it.available }.map { it.media }
                     onPlay(playable, playable.indexOfFirst { it.id == song.media.id }.coerceAtLeast(0))
                 },
-                onPlayAll = { onPlay(loaded.filter { it.available }.map { it.media }, 0) },
+                onPlayAll = { onPlayAll(loaded.filter { it.available }.map { it.media }) },
                 onRemove = { viewModel.remove(it.media.id) },
                 onAddToQueue = { onAddToQueue(listOf(it.media)) },
                 onPlayNext = { onPlayNext(listOf(it.media)) },
