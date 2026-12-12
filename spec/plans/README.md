@@ -5,6 +5,8 @@ Plans for work in progress, kept in the repo so any session can pick them up. Bu
 1. [player-queue.md](player-queue.md): "Add to queue", the Up next list with drag to reorder, and next/previous. Built, not committed.
 2. [home-device-media.md](home-device-media.md): Home tab with recent downloads and a grid of the phone's audio folders. Built, not committed.
 3. [playlists-favorites.md](playlists-favorites.md): ♡ Favorite and Add to playlist above the full-screen play controls, your playlists on Home, and a playlist screen (remove, drag to reorder, rename, delete). Built, not committed; its instrumented tests haven't run yet.
+4. [glass-controls.md](glass-controls.md): a glass look (Haze 2.2.0 `hazeGlass`) on the tab bar, folder cards, sliders and chosen buttons, and a round slider thumb either way; content isn't blurred. Planned, not started; has open questions.
+5. [bottom-nav-styles.md](bottom-nav-styles.md): pick the bottom bar in a Settings dialog: Compact, Full size or a new Floating round bar; replaces the "Compact top and bottom bars" switch. Build before plan 4 (shares its content-behind-the-bar work). Planned, not started; has open questions.
 
 ## State (updated 2026-12-11, after all three plans were built)
 
