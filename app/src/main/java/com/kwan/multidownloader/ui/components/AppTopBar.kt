@@ -233,16 +233,20 @@ fun animatedTopBarColor(scrolled: Boolean): Color {
 fun BackButton(onClick: () -> Unit) {
     // ArrowBackIosNew is centred, unlike ArrowBackIos, but has no RTL variant: flip it by hand.
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    // Glass on: a glass circle; off: the soft-tinted circle.
-    GlassIconButton(
-        onClick = onClick,
-        offColor = MaterialTheme.colorScheme.softTint,
-        offContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-    ) {
-        Icon(
-            Icons.Filled.ArrowBackIosNew,
-            contentDescription = stringResource(R.string.navigate_up),
-            modifier = Modifier.size(20.dp).graphicsLayer { if (rtl) scaleX = -1f },
-        )
+    // Glass on: a glass circle with the page colour behind it, like Play all and the other buttons on
+    // the page (the bar's own backdrop is see-through, which left only the glass's edge showing).
+    // Off: the soft-tinted circle.
+    CompositionLocalProvider(LocalGlassPageColor provides MaterialTheme.colorScheme.surface) {
+        GlassIconButton(
+            onClick = onClick,
+            offColor = MaterialTheme.colorScheme.softTint,
+            offContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        ) {
+            Icon(
+                Icons.Filled.ArrowBackIosNew,
+                contentDescription = stringResource(R.string.navigate_up),
+                modifier = Modifier.size(20.dp).graphicsLayer { if (rtl) scaleX = -1f },
+            )
+        }
     }
 }
