@@ -34,7 +34,9 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -92,6 +94,7 @@ import com.kwan.multidownloader.ui.home.PlaylistScreen
 import com.kwan.multidownloader.ui.settings.LicencesScreen
 import com.kwan.multidownloader.ui.settings.SettingsScreen
 import com.kwan.multidownloader.ui.theme.AppTheme
+import com.kwan.multidownloader.ui.theme.softTint
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -461,6 +464,7 @@ private fun BottomBar(navController: NavHostController) {
                     onClick = { navController.navigateTopLevel(item.route) },
                     icon = { Icon(item.icon, contentDescription = null) },
                     label = { Text(stringResource(item.labelRes)) },
+                    colors = NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.softTint),
                 )
             }
         }

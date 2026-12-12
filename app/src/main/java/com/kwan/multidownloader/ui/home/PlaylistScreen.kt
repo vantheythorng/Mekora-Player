@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DragHandle
@@ -38,7 +37,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -63,6 +62,7 @@ import com.kwan.multidownloader.data.PlaylistSong
 import com.kwan.multidownloader.data.db.PlaylistEntity
 import com.kwan.multidownloader.playback.PlayableMedia
 import com.kwan.multidownloader.ui.components.MediaThumbnail
+import com.kwan.multidownloader.ui.components.BackButton
 import com.kwan.multidownloader.ui.components.topBarHeight
 import com.kwan.multidownloader.ui.downloads.RowAction
 import com.kwan.multidownloader.ui.downloads.RowMenu
@@ -148,13 +148,9 @@ fun PlaylistScreen(
     }
 
     Column(modifier = modifier.fillMaxSize()) {
-        TopAppBar(
+        CenterAlignedTopAppBar(
             title = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            navigationIcon = {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.navigate_up))
-                }
-            },
+            navigationIcon = { BackButton(onBack) },
             actions = {
                 if (playlist != null && !playlist.isFavorites) {
                     PlaylistMenu(onRename = { renaming = true }, onDelete = { confirmingDelete = true })

@@ -70,6 +70,7 @@ import com.kwan.multidownloader.ui.components.formatSize
 import com.kwan.multidownloader.ui.components.topBarHeight
 import com.kwan.multidownloader.ui.components.dropUnlessResumed
 import com.kwan.multidownloader.ui.components.statusLabel
+import com.kwan.multidownloader.ui.theme.softTint
 import com.kwan.multidownloader.work.DownloadNotifications
 
 @Composable
@@ -202,7 +203,7 @@ private fun TypeFilterMenu(selected: MediaType?, onSelect: (MediaType?) -> Unit)
         Surface(
             onClick = { open = true },
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.secondaryContainer,
+            color = MaterialTheme.colorScheme.softTint,
             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
             // As tall as the search field beside it.
             modifier = Modifier.size(SearchBarDefaults.InputFieldHeight).semantics { contentDescription = description },
