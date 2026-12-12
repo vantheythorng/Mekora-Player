@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Auto Backup on Android 11 and lower. Imported cookies are login secrets: never back them up. -->
+<!--
+  Auto Backup on Android 11 and lower. Login cookies are gone from the app, and any a user imported are deleted at
+  start (MultiDownloaderApp); until then they are login secrets, so they stay out of backups.
+-->
 <full-backup-content>
     <exclude domain="file" path="cookies/" />
 </full-backup-content>

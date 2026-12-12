@@ -2,14 +2,14 @@ package com.kwan.multidownloader.engine
 
 import android.content.Context
 import android.util.Log
-import com.kwan.multidownloader.data.cookies.CookieStore
-import com.kwan.multidownloader.domain.UrlParser
 import com.kwan.multidownloader.domain.DownloadRequest
 import com.kwan.multidownloader.domain.MediaInfo
+import com.kwan.multidownloader.domain.UrlParser
 import com.yausername.aria2c.Aria2c
 import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLRequest
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.ensureActive
@@ -19,12 +19,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.io.File
 
 /** [DownloadEngine] backed by youtubedl-android (embedded Python + yt-dlp + ffmpeg + aria2c). */
 class YtDlpEngine(
     private val context: Context,
-    private val cookies: CookieStore,
 ) : DownloadEngine {
     private val ytdl get() = YoutubeDL.getInstance()
     private val initLock = Mutex()
@@ -56,7 +54,6 @@ class YtDlpEngine(
             val request = YoutubeDLRequest(url).apply {
                 addOption("--dump-single-json")
                 addOption("--no-playlist")
-                cookiesFor(url)?.let { addOption("--cookies", it) }
             }
             val response = try {
                 ytdl.execute(request)
@@ -81,9 +78,8 @@ class YtDlpEngine(
             val event = try {
                 init()
                 val outDir = File(req.outDir).apply { mkdirs() }
-                val withCookies = req.copy(cookiesFile = cookiesFor(req.url))
                 val request = YoutubeDLRequest(req.url).apply {
-                    YtDlpOptions.build(withCookies).forEach { (key, value) ->
+                    YtDlpOptions.build(req).forEach { (key, value) ->
                         if (value == null) addOption(key) else addOption(key, value)
                     }
                 }
@@ -136,8 +132,6 @@ class YtDlpEngine(
     /** Read from the library's prefs, so it doesn't start Python; null until the first update. */
     override suspend fun version(): String? =
         withContext(Dispatchers.IO) { ytdl.version(context)?.takeIf { it.isNotBlank() } }
-
-    private fun cookiesFor(url: String): String? = cookies.fileFor(UrlParser.detect(url))?.absolutePath
 
     /** Each task has its own folder, so the largest file with the target extension is the result. */
     private fun findOutput(dir: File, extension: String): File? =

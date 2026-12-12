@@ -5,24 +5,23 @@ import com.kwan.multidownloader.data.AudioClipper
 import com.kwan.multidownloader.data.DownloadPaths
 import com.kwan.multidownloader.data.DownloadRepository
 import com.kwan.multidownloader.data.MediaStoreSaver
-import com.kwan.multidownloader.data.cookies.CookieStore
+import com.kwan.multidownloader.data.PlaylistRepository
 import com.kwan.multidownloader.data.db.AppDatabase
+import com.kwan.multidownloader.data.device.DeviceMediaRepository
 import com.kwan.multidownloader.data.settings.SettingsRepository
 import com.kwan.multidownloader.engine.DownloadEngine
 import com.kwan.multidownloader.engine.ExtractorUpdater
 import com.kwan.multidownloader.engine.MediaInfoFetcher
-import com.kwan.multidownloader.share.ShareViewModel
 import com.kwan.multidownloader.engine.YtDlpEngine
 import com.kwan.multidownloader.playback.PlayerConnection
+import com.kwan.multidownloader.share.ShareViewModel
 import com.kwan.multidownloader.ui.downloads.DownloadsViewModel
-import com.kwan.multidownloader.ui.player.PlayerViewModel
-import com.kwan.multidownloader.data.PlaylistRepository
-import com.kwan.multidownloader.data.device.DeviceMediaRepository
 import com.kwan.multidownloader.ui.home.DownloadedTracksViewModel
 import com.kwan.multidownloader.ui.home.FolderViewModel
 import com.kwan.multidownloader.ui.home.HomeTabViewModel
 import com.kwan.multidownloader.ui.home.HomeViewModel
 import com.kwan.multidownloader.ui.home.PlaylistViewModel
+import com.kwan.multidownloader.ui.player.PlayerViewModel
 import com.kwan.multidownloader.ui.settings.SettingsViewModel
 import com.kwan.multidownloader.work.ConcurrencyGate
 import com.kwan.multidownloader.work.DownloadNotifications
@@ -58,7 +57,6 @@ val dataModule = module {
     singleOf(::SettingsRepository)
     singleOf(::MediaStoreSaver)
     singleOf(::DownloadPaths)
-    singleOf(::CookieStore)
     singleOf(::DownloadRepository)
     singleOf(::AudioClipper)
     singleOf(::PlayerConnection)

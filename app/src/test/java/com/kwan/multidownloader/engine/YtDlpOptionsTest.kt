@@ -69,10 +69,8 @@ class YtDlpOptionsTest {
         assertTrue("--write-info-json" in args(req))
     }
 
-    @Test fun cookies_only_when_a_file_is_set() {
+    @Test fun never_passes_cookies() {
         assertFalse("--cookies" in args(request(MediaType.VIDEO_MP4, "best")))
-        val req = request(MediaType.VIDEO_MP4, "best").copy(cookiesFile = "/data/files/cookies/youtube.txt")
-        assertEquals("/data/files/cookies/youtube.txt", args(req).valueOf("--cookies"))
     }
 
     @Test fun aria2c_flag_when_enabled() {

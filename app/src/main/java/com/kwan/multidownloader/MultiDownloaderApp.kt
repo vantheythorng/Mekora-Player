@@ -12,6 +12,7 @@ import com.kwan.multidownloader.ui.components.AudioArtFetcher
 import com.kwan.multidownloader.ui.language.AppLanguage
 import com.kwan.multidownloader.work.DownloadNotifications
 import com.kwan.multidownloader.work.ExtractorUpdateWorker
+import java.io.File
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.androidx.workmanager.koin.workManagerFactory
@@ -31,7 +32,11 @@ class MultiDownloaderApp : Application(), SingletonImageLoader.Factory {
         ExtractorUpdateWorker.schedule(this)
         ShareShortcuts.publish(this)
         val clipper = get<AudioClipper>()
-        Thread(clipper::deleteOldClips, "clip-cleanup").start()
+        Thread({
+            clipper.deleteOldClips()
+            // Login cookies were removed from the app (2026-12-12): delete any a user imported.
+            File(filesDir, "cookies").deleteRecursively()
+        }, "cleanup").start()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

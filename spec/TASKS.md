@@ -49,12 +49,13 @@ Spec: [SPEC.md](SPEC.md)
 
 ### M3 - Settings & updates
 - [x] ~~**Settings screen** - all preferences, theme, about~~ (2026-10-28)
-    - Downloads, Sharing, Login cookies, Downloader (yt-dlp), Background downloads, Appearance, About; licences link comes with M4
+    - Downloads, Sharing, Login cookies (removed 2026-12-12), Downloader (yt-dlp), Background downloads, Appearance, About; licences link comes with M4
 - [x] ~~**In-app yt-dlp update** - Update button, current version, optional auto-check~~ (2026-10-28)
     - Check runs daily (not weekly) and can be turned off; update-and-retry on "extractor outdated" always runs
 - [x] ~~**Cookies import per platform** - Netscape `cookies.txt`, app-private storage only~~ (2026-10-28)
     - Validated on import, excluded from backups; not yet tried with real login cookies on a private post
     - Hidden 2026-10-30: import kept every site's cookies from a browser export. Back 2026-12-12: import keeps only the platform's domains (older files are trimmed on first use) and a warning comes before every import
+    - Removed 2026-12-12, with the Settings section: the app downloads public posts only. Cookies already imported are deleted at start; the `cookies/` folder stays out of backups until then.
 - [x] ~~**Wi-Fi only + concurrency limits** - WorkManager constraints~~ (2026-10-28)
     - Wi-Fi only also re-queues downloads that haven't started; not tested on mobile data
 

@@ -18,7 +18,6 @@ Share a link from any app, pick MP3 or video, and the file lands in your Music o
 - **Site logos**: tap one to open that site's app, or its Play Store page when it isn't installed.
 - **Background downloads**: pause, resume, cancel and retry; 1–3 at once; optional Wi-Fi only; optional "faster downloads" with several connections per file.
 - **Notifications**: progress (with Cancel), finished (with Open and Share), failed (with Retry). Tapping one opens the player or the matching Library tab.
-- **Login cookies**: import a `cookies.txt` for private or login-only posts. Cookies stay on the phone.
 - **Keeps working when sites change**: yt-dlp updates itself in the app (daily check, plus an automatic update and retry when a site breaks), or update it by hand.
 
 ### Save

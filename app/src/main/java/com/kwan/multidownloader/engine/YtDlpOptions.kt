@@ -36,7 +36,6 @@ object YtDlpOptions {
         add("--continue" to null)
         if (req.useAria2c) add("--downloader" to "aria2c")
         if (req.writeInfoJson) add("--write-info-json" to null)
-        req.cookiesFile?.let { add("--cookies" to it) }
         add("-o" to "${req.outDir}/$OUTPUT_TEMPLATE")
     }
 

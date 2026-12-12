@@ -31,9 +31,9 @@ All five platforms are handled by yt-dlp extractors; the app only needs to recog
 | --- | --- | --- | --- | --- |
 | YouTube | `youtube.com/watch?v=`, `youtu.be/`, `youtube.com/shorts/`, `youtube.com/live/`, `m.youtube.com/*`, `youtube.com/playlist?list=` | Yes | Yes | Playlists supported (v1.1). Most sensitive to extractor breakage. |
 | YouTube Music | `music.youtube.com/watch?v=`, `music.youtube.com/playlist?list=` | Yes (default) | Optional | Default format = audio. Embed album art + artist/title tags. |
-| Facebook | `facebook.com/*/videos/*`, `facebook.com/reel/*`, `facebook.com/watch/?v=`, `facebook.com/share/v/*`, `fb.watch/*`, `m.facebook.com/*` | Yes | Yes | Public posts only without login; private/group videos need cookies. |
+| Facebook | `facebook.com/*/videos/*`, `facebook.com/reel/*`, `facebook.com/watch/?v=`, `facebook.com/share/v/*`, `fb.watch/*`, `m.facebook.com/*` | Yes | Yes | Public posts only; private/group videos need a login, which the app doesn't do. |
 | TikTok | `tiktok.com/@user/video/*`, `vm.tiktok.com/*`, `vt.tiktok.com/*`, `tiktok.com/t/*` | Yes | Yes | Prefer no-watermark format when available. Photo slideshows = out of scope v1. |
-| X (Twitter) | `x.com/*/status/*`, `twitter.com/*/status/*`, `mobile.twitter.com/*` | Yes | Yes | Tweets with multiple videos return a playlist; sensitive/protected posts need cookies. |
+| X (Twitter) | `x.com/*/status/*`, `twitter.com/*/status/*`, `mobile.twitter.com/*` | Yes | Yes | Tweets with multiple videos return a playlist; sensitive/protected posts need a login, which the app doesn't do. |
 
 **Link detection:** extract the first `http(s)://` URL from shared text (share sheets often add a title before the link), strip tracking params (`si=`, `igsh=`, `utm_*`), then match against the table. Unknown hosts still go to yt-dlp, flagged "unsupported, may fail".
 
@@ -56,7 +56,7 @@ The v1 must-haves are local download (FR-1 to FR-5), share-in (FR-6, FR-7) and s
 | FR-11 | Cancel / pause / retry | P1 | Cancel removes partial files; retry resumes when the server supports ranges |
 | FR-12 | In-app yt-dlp update | P0 | "Update extractor" in Settings plus optional weekly auto-check; shows current version |
 | FR-13 | Playlist download | P2 | Select all or some entries of a YouTube / YT Music playlist |
-| FR-14 | Cookies for login-only content | P2 | Import a `cookies.txt` (Netscape format) per platform; stored in app-private storage only |
+| FR-14 | ~~Cookies for login-only content~~ | ~~P2~~ | Removed 2026-12-12: the app downloads public posts only; cookies a user imported before are deleted at start |
 | FR-15 | Clipboard detection | P2 | On app open, offer to download a supported link found on the clipboard |
 
 **Non-functional**
@@ -168,7 +168,7 @@ A dedicated `ShareReceiverActivity` with a translucent theme shows a Compose `Mo
 - Files are written via `MediaStore` (API 29+), giving a `content://` URI that is shareable as-is.
 - `Intent(ACTION_SEND).setType(mime).putExtra(EXTRA_STREAM, uri).addFlags(FLAG_GRANT_READ_URI_PERMISSION)`, wrapped in `Intent.createChooser`.
 - Multiple files: `ACTION_SEND_MULTIPLE` with `EXTRA_STREAM` as an `ArrayList<Uri>`; MIME `*/*` when mixing audio and video.
-- Files in app-private storage (temp or cookies) are never shared; if an "app-private" save location is added later, expose it through `FileProvider`.
+- Files in app-private storage (temp) are never shared; if an "app-private" save location is added later, expose it through `FileProvider`.
 
 ### Storage flow
 
@@ -203,7 +203,7 @@ The app has 3 bottom-nav tabs (Home, Downloads, Settings) plus the share bottom 
 | Home | `HomeScreen` | URL text field with Paste button, supported-platform icons, "Fetch" button, clipboard suggestion chip | Empty, Loading info, Info loaded, Error |
 | Media info / format sheet | `FormatBottomSheet` (shared by Home and share-in) | Thumbnail, title, uploader, duration; segmented toggle **Audio (MP3)** / **Video (MP4)**; quality dropdown; estimated size; "Download" button | Loading, Ready, Error with Retry |
 | Downloads | `DownloadsScreen` | Tabs: Active / Completed / Failed; each row has thumbnail, title, platform icon, progress bar, speed, ETA; row actions Pause / Cancel / Retry / Share / Open / Delete; multi-select for bulk share or delete | Empty, List |
-| Settings | `SettingsScreen` | Default format and quality, MP3 bitrate, save location, concurrent downloads, Wi-Fi only, quick-download from share, embed thumbnail/metadata, cookies per platform, yt-dlp version + Update, theme, about and licences | n/a |
+| Settings | `SettingsScreen` | Default format and quality, MP3 bitrate, save location, concurrent downloads, Wi-Fi only, quick-download from share, embed thumbnail/metadata, yt-dlp version + Update, theme, about and licences | n/a |
 | Share receiver | `ShareReceiverActivity` + `FormatBottomSheet` | Same sheet as Home over a transparent background; closes after Download and shows a toast "Added to queue" | Loading, Ready, Unsupported link |
 
 ### Flow A: share from TikTok and download MP3
@@ -279,7 +279,7 @@ interface DownloadEngine {
 | MP3 | `-x --audio-format mp3 --audio-quality 192K --embed-thumbnail --embed-metadata --convert-thumbnails jpg -o "%(title).80s [%(id)s].%(ext)s"` |
 | MP4 best | `-f "bv*[ext=mp4][vcodec^=avc]+ba[ext=m4a]/bv*+ba/b" --merge-output-format mp4 --embed-metadata` |
 | MP4 720p | `-f "bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[height<=720]" --merge-output-format mp4` |
-| Common | `--no-playlist` (unless playlist mode), `--restrict-filenames` off, `--no-mtime`, `--newline`, `--cookies <file>` when configured, `--downloader aria2c` when enabled |
+| Common | `--no-playlist` (unless playlist mode), `--restrict-filenames` off, `--no-mtime`, `--newline`, `--downloader aria2c` when enabled |
 
 ### Chaquopy variant (fallback)
 
@@ -316,7 +316,7 @@ The biggest risk is platform changes breaking yt-dlp, so in-app extractor update
 | YouTube anti-bot measures (PO tokens, JS challenges; recent yt-dlp releases may need an external JavaScript runtime for full YouTube support) | Some formats or videos unavailable | Spike in week 1 to confirm which yt-dlp version and runtime work on-device; fall back to formats that do not need it; cookies option |
 | APK size (Python + ffmpeg roughly 30 to 40 MB per ABI) | Large install | ABI splits / App Bundle; drop aria2c if not needed |
 | Android kills long downloads | Partial files | WorkManager foreground work + `--continue` resume; retry with backoff |
-| Login-only content (FB private, X sensitive) | Fails without login | Cookie import (FR-14), stored privately, never logged |
+| Login-only content (FB private, X sensitive) | Fails without login | Out of scope: public posts only (cookie import removed 2026-12-12); the error says so |
 | Python cold start (1 to 3 s on first use) | Slow first fetch | Lazy init on a background thread when the share sheet opens |
 
 ### Legal and distribution
@@ -338,7 +338,7 @@ The biggest risk is platform changes breaking yt-dlp, so in-app extractor update
 1. **M0 Spike (1 week)**: youtubedl-android in a blank Compose app; fetch info + MP3 + MP4 for one URL per platform on a real phone. Go/no-go on the engine.
 2. **M1 Core download (2 weeks)**: Home screen, format sheet, WorkManager queue, notifications, MediaStore save, Room history.
 3. **M2 Share integration (1 week)**: share-in activity + bottom sheet, share-out (single and multiple), quick download.
-4. **M3 Settings and updates (1 week)**: settings screen, yt-dlp update, Wi-Fi only, concurrency, cookies.
+4. **M3 Settings and updates (1 week)**: settings screen, yt-dlp update, Wi-Fi only, concurrency.
 5. **M4 Polish and release (1 week)**: error copy, empty states, dark theme, licences screen, ABI-split release APKs on GitHub.
 
 P2 items (playlists, clipboard detection, preview player) follow after the first release.

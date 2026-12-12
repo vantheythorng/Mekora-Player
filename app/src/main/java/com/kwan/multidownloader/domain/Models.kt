@@ -96,6 +96,4 @@ data class DownloadRequest(
     val useAria2c: Boolean = false,
     /** Have yt-dlp write `<name>.info.json` next to the download, so title etc. come from the same run. */
     val writeInfoJson: Boolean = false,
-    /** App-private Netscape cookies file for the link's platform, if the user imported one. */
-    val cookiesFile: String? = null,
 )

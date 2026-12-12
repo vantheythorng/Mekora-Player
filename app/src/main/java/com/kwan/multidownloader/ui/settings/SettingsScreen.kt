@@ -6,8 +6,6 @@ import android.os.Build
 import android.text.format.DateUtils
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,16 +25,12 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.BatteryAlert
 import androidx.compose.material.icons.filled.BatteryFull
 import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.Cookie
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.SystemUpdate
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -46,7 +40,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,7 +47,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -71,7 +63,6 @@ import com.kwan.multidownloader.data.settings.SaveLocation
 import com.kwan.multidownloader.data.settings.Settings
 import com.kwan.multidownloader.data.settings.ThemeMode
 import com.kwan.multidownloader.domain.MediaType
-import com.kwan.multidownloader.domain.Platform
 import com.kwan.multidownloader.domain.Quality
 import com.kwan.multidownloader.ui.components.AppAlertDialog
 import com.kwan.multidownloader.ui.components.AppSwitch
@@ -98,7 +89,6 @@ fun SettingsScreen(
         viewModel.messages.collect { message ->
             val text = when (message) {
                 is SettingsMessage.Text -> resources.getString(message.res, *message.args.toTypedArray())
-                is SettingsMessage.Plural -> resources.getQuantityString(message.res, message.quantity, message.quantity)
             }
             Toast.makeText(context, text, Toast.LENGTH_LONG).show()
         }
@@ -112,7 +102,6 @@ fun SettingsScreen(
     ) {
         DownloadSection(settings, viewModel)
         SharingSection(settings, viewModel)
-        CookiesSection(viewModel)
         ExtractorSection(settings, viewModel)
         SectionHeader(R.string.settings_background)
         BatteryUsageRow()
@@ -216,83 +205,6 @@ private fun SharingSection(settings: Settings, viewModel: SettingsViewModel) {
         summary = stringResource(R.string.settings_suggest_copied_links_summary),
         checked = settings.suggestCopiedLinks,
         onCheckedChange = { on -> viewModel.update { it.copy(suggestCopiedLinks = on) } },
-    )
-}
-
-@Composable
-private fun CookiesSection(viewModel: SettingsViewModel) {
-    val counts by viewModel.cookieCounts.collectAsStateWithLifecycle()
-    // Which platform the warning, then the file picker, is open for; survives the picker recreating the activity.
-    var warningFor by rememberSaveable { mutableStateOf<Platform?>(null) }
-    var pickingFor by rememberSaveable { mutableStateOf<Platform?>(null) }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        val platform = pickingFor
-        pickingFor = null
-        if (uri != null && platform != null) viewModel.importCookies(platform, uri)
-    }
-
-    SectionHeader(R.string.settings_cookies)
-    Hint(stringResource(R.string.settings_cookies_hint))
-    viewModel.cookiePlatforms.forEach { platform ->
-        val count = counts[platform]
-        ListItem(
-            headlineContent = {
-                Text(
-                    if (platform == Platform.YOUTUBE) stringResource(R.string.settings_cookies_youtube) else platform.displayName
-                )
-            },
-            supportingContent = {
-                Text(
-                    if (count == null) stringResource(R.string.settings_cookies_none)
-                    else pluralStringResource(R.plurals.settings_cookies_count, count, count)
-                )
-            },
-            leadingContent = { Icon(Icons.Filled.Cookie, contentDescription = null) },
-            trailingContent = {
-                if (count != null) {
-                    IconButton(onClick = { viewModel.removeCookies(platform) }) {
-                        Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.settings_cookies_remove))
-                    }
-                }
-            },
-            modifier = Modifier.clickable { warningFor = platform },
-        )
-    }
-
-    warningFor?.let { platform ->
-        CookieWarningDialog(
-            platform = platform,
-            onContinue = {
-                warningFor = null
-                pickingFor = platform
-                // Exported cookies.txt files often have no text/plain type, so allow any file.
-                picker.launch(arrayOf("text/plain", "*/*"))
-            },
-            onDismiss = { warningFor = null },
-        )
-    }
-}
-
-/** Shown before every import: what a cookies file gives away, and what the app keeps of it. */
-@Composable
-private fun CookieWarningDialog(platform: Platform, onContinue: () -> Unit, onDismiss: () -> Unit) {
-    val site = if (platform == Platform.YOUTUBE) stringResource(R.string.settings_cookies_youtube) else platform.displayName
-    AppAlertDialog(
-        onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Filled.Warning, contentDescription = null) },
-        title = { Text(stringResource(R.string.settings_cookies_warning_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(
-                    stringResource(R.string.settings_cookies_warning_access, site),
-                    stringResource(R.string.settings_cookies_warning_only_site, site),
-                    stringResource(R.string.settings_cookies_warning_delete_file),
-                    stringResource(R.string.settings_cookies_warning_account),
-                ).forEach { Text("• $it") }
-            }
-        },
-        confirm = DialogAction(stringResource(R.string.settings_cookies_warning_continue), onContinue),
-        dismiss = DialogAction(stringResource(R.string.action_cancel), onDismiss),
     )
 }
 
@@ -426,7 +338,6 @@ private fun PrivacySection() {
                 listOf(
                     R.string.settings_privacy_no_collection,
                     R.string.settings_privacy_local,
-                    R.string.settings_privacy_cookies,
                     R.string.settings_privacy_network,
                 ).forEach { Text("• " + stringResource(it)) }
             }

@@ -43,28 +43,6 @@
     <string name="settings_aria2c">ទាញយកលឿនជាង</string>
     <string name="settings_aria2c_hint">ប្រើការតភ្ជាប់ច្រើនក្នុងមួយឯកសារ។ បិទវា ប្រសិនបើការទាញយកបរាជ័យ។</string>
 
-    <string name="settings_cookies">ខូគីចូលគណនី</string>
-    <string name="settings_cookies_hint">សម្រាប់ការបង្ហោះឯកជន ឬដែលត្រូវចូលគណនី។ នាំចូល cookies.txt (ទម្រង់ Netscape) ដែលនាំចេញពីកម្មវិធីរុករកដែលអ្នកបានចូលគណនី។ ខូគីនៅលើឧបករណ៍នេះ ហើយមិនដែលត្រូវបានបម្រុងទុក ឬចែករំលែកទេ។</string>
-    <string name="settings_cookies_youtube">YouTube និង YouTube Music</string>
-    <string name="settings_cookies_none">មិនទាន់កំណត់។ ចុចដើម្បីនាំចូល</string>
-    <plurals name="settings_cookies_count">
-        <item quantity="other">បាននាំចូលខូគី %d។ ចុចដើម្បីជំនួស</item>
-    </plurals>
-    <string name="settings_cookies_remove">លុបខូគី</string>
-    <plurals name="settings_cookies_imported">
-        <item quantity="other">បាននាំចូលខូគី %d</item>
-    </plurals>
-    <string name="settings_cookies_not_netscape">ឯកសារនោះមិនមែនជា cookies.txt ទម្រង់ Netscape ទេ</string>
-    <string name="settings_cookies_wrong_site">គ្មានខូគី %1$s ក្នុងឯកសារនោះទេ</string>
-    <string name="settings_cookies_too_large">ឯកសារនោះធំពេកសម្រាប់ cookies.txt</string>
-    <string name="settings_cookies_unreadable">មិនអាចអានឯកសារនោះបានទេ</string>
-    <string name="settings_cookies_removed">បានលុបខូគី</string>
-    <string name="settings_cookies_warning_title">មុនពេលអ្នកនាំចូលខូគី</string>
-    <string name="settings_cookies_warning_access">ខូគីគឺជាការចូលគណនីរបស់អ្នក។ អ្នកណាដែលមានវា អាចប្រើគណនី %1$s របស់អ្នកដោយគ្មានពាក្យសម្ងាត់។</string>
-    <string name="settings_cookies_warning_only_site">មានតែខូគី %1$s ប៉ុណ្ណោះដែលត្រូវរក្សាទុក នៅលើទូរសព្ទនេះ។ ខូគីរបស់គេហទំព័រផ្សេងក្នុងឯកសារត្រូវបោះចោល។</string>
-    <string name="settings_cookies_warning_delete_file">ឯកសារដែលបាននាំចេញនៅតែមានការចូលគណនីគ្រប់គេហទំព័រក្នុងកម្មវិធីរុករករបស់អ្នក។ លុបវាក្រោយពេលនាំចូល ហើយកុំចែករំលែកវាឱ្យសោះ។</string>
-    <string name="settings_cookies_warning_account">គេហទំព័រអាចដាក់កំហិត ឬបិទគណនីដែលប្រើសម្រាប់ទាញយក។ គណនីទីពីរមានសុវត្ថិភាពជាងគណនីចម្បងរបស់អ្នក។</string>
-    <string name="settings_cookies_warning_continue">ជ្រើសឯកសារ</string>
 
     <string name="settings_ytdlp">កម្មវិធីទាញយក</string>
     <string name="settings_ytdlp_update_now">ធ្វើបច្ចុប្បន្នភាពឥឡូវ</string>
@@ -117,7 +95,6 @@
     <string name="settings_privacy_title">ទិន្នន័យរបស់អ្នកនៅជាមួយអ្នក</string>
     <string name="settings_privacy_no_collection">យើងមិនប្រមូលទិន្នន័យណាមួយទេ។ គ្មានគណនី គ្មានការផ្សាយពាណិជ្ជកម្ម និងគ្មានការតាមដាន។</string>
     <string name="settings_privacy_local">ប្រវត្តិ និងការកំណត់របស់អ្នកត្រូវបានរក្សាទុកនៅលើទូរសព្ទនេះ និងក្នុងការបម្រុងទុក Google ផ្ទាល់ខ្លួនរបស់អ្នក ប្រសិនបើអ្នកប្រើ។</string>
-    <string name="settings_privacy_cookies">ខូគីចូលគណនីមិនដែលចេញពីទូរសព្ទនេះទេ សូម្បីតែក្នុងការបម្រុងទុក។</string>
     <string name="settings_privacy_network">កម្មវិធីតភ្ជាប់តែទៅគេហទំព័រដែលអ្នកទាញយកពី និងទៅ GitHub ដើម្បីធ្វើបច្ចុប្បន្នភាព yt-dlp ប៉ុណ្ណោះ។</string>
 
     <!-- Licences -->
@@ -221,7 +198,7 @@
     <string name="error_unavailable">វីដេអូនេះមិនមាន ឬត្រូវបានដកចេញ។</string>
     <string name="error_link_not_found">រកមិនឃើញតំណ។ វាប្រហែលជាត្រូវបានលុប។</string>
     <string name="error_rate_limited">គេហទំព័រកំពុងកំណត់ការទាញយក។ ព្យាយាមម្ដងទៀតក្នុងរយៈពេលពីរបីនាទីទៀត។</string>
-    <string name="error_login_required">ការបង្ហោះនេះត្រូវការចូលគណនី។ នាំចូលខូគីក្នុង ការកំណត់ → ខូគីចូលគណនី រួចចុច ព្យាយាមម្ដងទៀត។</string>
+    <string name="error_login_required">ការបង្ហោះនេះត្រូវការចូលគណនី។ កម្មវិធីអាចទាញយកបានតែការបង្ហោះដែលអ្នកណាក៏មើលឃើញ។</string>
     <string name="error_no_video">ការបង្ហោះនេះមានតែរូបថត។ Mekora Player អាចទាញយកតែវីដេអូ និងសំឡេងប៉ុណ្ណោះ។</string>
     <string name="error_network">គ្មានការតភ្ជាប់។ ពិនិត្យអ៊ីនធឺណិតរបស់អ្នក ហើយចុច ព្យាយាមម្ដងទៀត។</string>
     <string name="error_extractor_outdated">yt-dlp ហួសសម័យ។ ធ្វើបច្ចុប្បន្នភាពក្នុង ការកំណត់ → ធ្វើបច្ចុប្បន្នភាពឥឡូវ រួចចុច ព្យាយាមម្ដងទៀត។</string>
