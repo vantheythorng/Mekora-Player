@@ -72,10 +72,11 @@ fun ProvideGlass(settings: GlassSettings, backdrop: HazeState?, content: @Compos
     val tintBase = colors.surface
     val style = remember(settings, tintBase) { appGlassStyle(settings, tintBase) }
     // Reduce transparency's opaque base is the app's page colour, not the phone's light or dark.
-    val accessibility = remember(settings.reduceTransparency, settings.increaseContrast, tintBase) {
+    // Increase contrast isn't passed on: Haze's version also forces the shine back on, so
+    // [appGlassStyle] applies the rest of it itself.
+    val accessibility = remember(settings.reduceTransparency, tintBase) {
         GlassAccessibilitySettings(
             reduceTransparency = settings.reduceTransparency,
-            increaseContrast = settings.increaseContrast,
             reducedTransparencyFallbackColor = tintBase.copy(alpha = 1f),
         )
     }
@@ -105,9 +106,18 @@ internal fun appGlassStyle(settings: GlassSettings, tintBase: Color): GlassStyle
         }
         // No shine: Haze centres it on each surface, where it shows as a spot rather than a gloss.
         specularIntensity(0f)
+        // Increase contrast as Haze does it (tone contrast and a darker edge), minus its shine.
+        if (glass.increaseContrast) {
+            contrast(IncreasedContrast)
+            edgeShadow(Color.Black.copy(alpha = IncreasedContrastEdgeShadow))
+        }
         alpha(glass.strength)
     }
 }
+
+/** Haze's minimum tone contrast and edge shadow for Increase contrast, above both looks' own. */
+private const val IncreasedContrast = 0.16f
+private const val IncreasedContrastEdgeShadow = 0.32f
 
 private fun OpticalSizeValue<Dp>.scaled(by: Float): OpticalSizeValue<Dp> = when (this) {
     is OpticalSizeValue.Fixed -> OpticalSizeValue.Fixed(value * by)
