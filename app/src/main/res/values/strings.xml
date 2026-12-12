@@ -1,8 +1,8 @@
 <resources>
-    <string name="app_name">Mekora Player</string>
+    <string name="app_name" translatable="false">Mekora Player</string>
 
     <!-- Share-in -->
-    <string name="share_label_download">@string/app_name</string>
+    <string name="share_label_download" translatable="false">@string/app_name</string>
     <string name="share_no_link">No link found in what was shared</string>
     <string name="share_close">Close</string>
     <string name="share_quick_queued_mp3">Downloading as MP3</string>
@@ -83,6 +83,7 @@
     <string name="settings_ytdlp_update_failed">Couldn\'t update yt-dlp. Check your connection and try again.</string>
 
     <string name="settings_appearance">Appearance</string>
+    <string name="settings_language">Language</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_theme_system">System default</string>
     <string name="settings_theme_light">Light</string>
@@ -145,7 +146,7 @@
 
     <!-- Home -->
     <string name="home_url_label">Paste a link</string>
-    <string name="home_url_placeholder">https://…</string>
+    <string name="home_url_placeholder" translatable="false">https://…</string>
     <string name="home_paste">Paste</string>
     <string name="home_clear">Clear</string>
     <string name="home_fetch">Fetch</string>

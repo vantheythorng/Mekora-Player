@@ -1,6 +1,7 @@
 package com.kwan.multidownloader.share
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -44,11 +45,16 @@ import com.kwan.multidownloader.R
 import com.kwan.multidownloader.domain.MediaType
 import com.kwan.multidownloader.ui.components.FirstRunNotice
 import com.kwan.multidownloader.ui.components.FormatSheetContent
+import com.kwan.multidownloader.ui.language.AppLanguage
 import com.kwan.multidownloader.ui.theme.AppTheme
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 /** Receives links shared from other apps and shows the format sheet over them, so the user never leaves the source app. */
 class ShareReceiverActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
+
     private val viewModel: ShareViewModel by viewModel()
 
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -1,0 +1,319 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Khmer. Draft translation: have a native speaker check it. Names (Mekora Player, YouTube, MP3, yt-dlp…) stay in English. -->
+<resources>
+    <!-- Share-in -->
+    <string name="share_no_link">រកមិនឃើញតំណក្នុងអ្វីដែលបានចែករំលែកទេ</string>
+    <string name="share_close">បិទ</string>
+    <string name="share_quick_queued_mp3">កំពុងទាញយកជា MP3</string>
+    <string name="share_quick_queued_video">កំពុងទាញយកជាវីដេអូ</string>
+    <string name="shortcut_download_mp3">ទាញយក MP3</string>
+    <string name="shortcut_download_video">ទាញយកវីដេអូ</string>
+    <plurals name="share_selected">
+        <item quantity="other">បានជ្រើស %d</item>
+    </plurals>
+    <string name="share_clear_selection">សម្អាតការជ្រើសរើស</string>
+
+    <!-- Settings -->
+    <string name="nav_settings">ការកំណត់</string>
+    <string name="settings_sharing">ការចែករំលែក</string>
+    <string name="settings_quick_download">ពេលតំណត្រូវបានចែករំលែក</string>
+    <string name="settings_quick_ask">សួររាល់ពេល (បង្ហាញផ្ទាំងទម្រង់)</string>
+    <string name="settings_quick_mp3">ទាញយកជា MP3 ជានិច្ច</string>
+    <string name="settings_quick_video">ទាញយកជាវីដេអូជានិច្ច</string>
+    <string name="settings_suggest_copied_links">ណែនាំតំណដែលបានចម្លង</string>
+    <string name="settings_suggest_copied_links_summary">បង្ហាញតំណដែលគាំទ្រពីក្ដារតម្បៀតខ្ទាស់ ពេលអ្នកចុចប្រអប់តំណ</string>
+    <string name="settings_downloads">ការទាញយក</string>
+    <string name="settings_default_format">ទម្រង់លំនាំដើម</string>
+    <string name="settings_video_quality">គុណភាពវីដេអូលំនាំដើម</string>
+    <string name="settings_mp3_bitrate">Bitrate MP3</string>
+    <string name="settings_save_location">រក្សាទុកទៅ</string>
+    <string name="settings_save_music_movies">ថត Music និង Movies</string>
+    <string name="settings_save_downloads">ថត Download</string>
+    <string name="settings_file_name">ឈ្មោះឯកសារ</string>
+    <string name="settings_file_name_title">ចំណងជើង</string>
+    <string name="settings_file_name_id">ID</string>
+    <string name="settings_file_name_hint">ចំណងជើង ប្រើចំណងជើងវីដេអូ ដែលកាត់ឱ្យខ្លីត្រឹម ៥០ តួអក្សរ។ ID ប្រើលេខកូដខ្លីរបស់វីដេអូពីគេហទំព័រ ឧ. dQw4w9WgXcQ។ អនុវត្តចំពោះការទាញយកថ្មី។</string>
+    <string name="settings_concurrent">ការទាញយកក្នុងពេលតែមួយ</string>
+    <string name="settings_wifi_only">តែ Wi-Fi ប៉ុណ្ណោះ</string>
+    <string name="settings_wifi_only_hint">ការទាញយករង់ចាំ Wi-Fi ឬបណ្ដាញដែលមិនគិតតាមទិន្នន័យ។ ការទាញយកដែលកំពុងដំណើរការនឹងបញ្ចប់។</string>
+    <string name="settings_embed_thumbnail">បញ្ចូលរូបគម្រប</string>
+    <string name="settings_embed_thumbnail_hint">បន្ថែមរូបតូចជារូបអាល់ប៊ុមទៅក្នុង MP3</string>
+    <string name="settings_embed_metadata">បញ្ចូលចំណងជើង និងសិល្បករ</string>
+    <string name="settings_embed_metadata_hint">សរសេរស្លាក ដើម្បីឱ្យកម្មវិធីតន្ត្រីបង្ហាញឈ្មោះត្រឹមត្រូវ</string>
+    <string name="settings_aria2c">ទាញយកលឿនជាង</string>
+    <string name="settings_aria2c_hint">ប្រើការតភ្ជាប់ច្រើនក្នុងមួយឯកសារ។ បិទវា ប្រសិនបើការទាញយកបរាជ័យ។</string>
+
+    <string name="settings_cookies">ខូគីចូលគណនី</string>
+    <string name="settings_cookies_hint">សម្រាប់ការបង្ហោះឯកជន ឬដែលត្រូវចូលគណនី។ នាំចូល cookies.txt (ទម្រង់ Netscape) ដែលនាំចេញពីកម្មវិធីរុករកដែលអ្នកបានចូលគណនី។ ខូគីនៅលើឧបករណ៍នេះ ហើយមិនដែលត្រូវបានបម្រុងទុក ឬចែករំលែកទេ។</string>
+    <string name="settings_cookies_youtube">YouTube និង YouTube Music</string>
+    <string name="settings_cookies_none">មិនទាន់កំណត់។ ចុចដើម្បីនាំចូល</string>
+    <plurals name="settings_cookies_count">
+        <item quantity="other">បាននាំចូលខូគី %d។ ចុចដើម្បីជំនួស</item>
+    </plurals>
+    <string name="settings_cookies_remove">លុបខូគី</string>
+    <plurals name="settings_cookies_imported">
+        <item quantity="other">បាននាំចូលខូគី %d</item>
+    </plurals>
+    <string name="settings_cookies_not_netscape">ឯកសារនោះមិនមែនជា cookies.txt ទម្រង់ Netscape ទេ</string>
+    <string name="settings_cookies_wrong_site">គ្មានខូគី %1$s ក្នុងឯកសារនោះទេ</string>
+    <string name="settings_cookies_too_large">ឯកសារនោះធំពេកសម្រាប់ cookies.txt</string>
+    <string name="settings_cookies_unreadable">មិនអាចអានឯកសារនោះបានទេ</string>
+    <string name="settings_cookies_removed">បានលុបខូគី</string>
+    <string name="settings_cookies_warning_title">មុនពេលអ្នកនាំចូលខូគី</string>
+    <string name="settings_cookies_warning_access">ខូគីគឺជាការចូលគណនីរបស់អ្នក។ អ្នកណាដែលមានវា អាចប្រើគណនី %1$s របស់អ្នកដោយគ្មានពាក្យសម្ងាត់។</string>
+    <string name="settings_cookies_warning_only_site">មានតែខូគី %1$s ប៉ុណ្ណោះដែលត្រូវរក្សាទុក នៅលើទូរសព្ទនេះ។ ខូគីរបស់គេហទំព័រផ្សេងក្នុងឯកសារត្រូវបោះចោល។</string>
+    <string name="settings_cookies_warning_delete_file">ឯកសារដែលបាននាំចេញនៅតែមានការចូលគណនីគ្រប់គេហទំព័រក្នុងកម្មវិធីរុករករបស់អ្នក។ លុបវាក្រោយពេលនាំចូល ហើយកុំចែករំលែកវាឱ្យសោះ។</string>
+    <string name="settings_cookies_warning_account">គេហទំព័រអាចដាក់កំហិត ឬបិទគណនីដែលប្រើសម្រាប់ទាញយក។ គណនីទីពីរមានសុវត្ថិភាពជាងគណនីចម្បងរបស់អ្នក។</string>
+    <string name="settings_cookies_warning_continue">ជ្រើសឯកសារ</string>
+
+    <string name="settings_ytdlp">កម្មវិធីទាញយក</string>
+    <string name="settings_ytdlp_update_now">ធ្វើបច្ចុប្បន្នភាពឥឡូវ</string>
+    <string name="settings_ytdlp_version">កំណែ៖ %1$s</string>
+    <string name="settings_ytdlp_bundled">កំណែដែលភ្ជាប់មកជាមួយកម្មវិធី</string>
+    <string name="settings_ytdlp_last_checked">បានពិនិត្យចុងក្រោយ %1$s</string>
+    <string name="settings_ytdlp_never_checked">មិនដែលពិនិត្យ</string>
+    <string name="settings_ytdlp_auto">ពិនិត្យបច្ចុប្បន្នភាពរៀងរាល់ថ្ងៃ</string>
+    <string name="settings_ytdlp_auto_hint">គេហទំព័រផ្លាស់ប្ដូរញឹកញាប់។ ការទាញយកដែលបរាជ័យនៅតែធ្វើបច្ចុប្បន្នភាព ទោះបីបិទមុខងារនេះក៏ដោយ។</string>
+    <string name="settings_ytdlp_updated">បានធ្វើបច្ចុប្បន្នភាព yt-dlp ទៅ %1$s</string>
+    <string name="settings_ytdlp_up_to_date">yt-dlp ទាន់សម័យហើយ</string>
+    <string name="settings_ytdlp_update_failed">មិនអាចធ្វើបច្ចុប្បន្នភាព yt-dlp បានទេ។ ពិនិត្យការតភ្ជាប់ ហើយព្យាយាមម្ដងទៀត។</string>
+
+    <string name="settings_appearance">រូបរាង</string>
+    <string name="settings_language">ភាសា</string>
+    <string name="settings_theme">ស្បែក</string>
+    <string name="settings_theme_system">តាមប្រព័ន្ធ</string>
+    <string name="settings_theme_light">ភ្លឺ</string>
+    <string name="settings_theme_dark">ងងឹត</string>
+    <string name="settings_bottom_bar">របារខាងក្រោម</string>
+    <string name="settings_bottom_bar_compact">តូច</string>
+    <string name="settings_bottom_bar_full">ពេញទំហំ</string>
+    <string name="settings_bottom_bar_floating">អណ្ដែត</string>
+    <string name="settings_dynamic_color">ពណ៌ថាមវន្ត</string>
+    <string name="settings_dynamic_color_hint">ប្រើពណ៌ពីផ្ទាំងរូបភាពរបស់អ្នក</string>
+
+    <string name="settings_privacy">ឯកជនភាព</string>
+    <string name="settings_privacy_title">ទិន្នន័យរបស់អ្នកនៅជាមួយអ្នក</string>
+    <string name="settings_privacy_no_collection">យើងមិនប្រមូលទិន្នន័យណាមួយទេ។ គ្មានគណនី គ្មានការផ្សាយពាណិជ្ជកម្ម និងគ្មានការតាមដាន។</string>
+    <string name="settings_privacy_local">ប្រវត្តិ និងការកំណត់របស់អ្នកត្រូវបានរក្សាទុកនៅលើទូរសព្ទនេះ និងក្នុងការបម្រុងទុក Google ផ្ទាល់ខ្លួនរបស់អ្នក ប្រសិនបើអ្នកប្រើ។</string>
+    <string name="settings_privacy_cookies">ខូគីចូលគណនីមិនដែលចេញពីទូរសព្ទនេះទេ សូម្បីតែក្នុងការបម្រុងទុក។</string>
+    <string name="settings_privacy_network">កម្មវិធីតភ្ជាប់តែទៅគេហទំព័រដែលអ្នកទាញយកពី និងទៅ GitHub ដើម្បីធ្វើបច្ចុប្បន្នភាព yt-dlp ប៉ុណ្ណោះ។</string>
+
+    <!-- Licences -->
+    <string name="licences_title">អាជ្ញាប័ណ្ណកូដបើកចំហ</string>
+    <string name="licences_summary">គម្រោងដែលកម្មវិធីនេះបង្កើតឡើងលើ</string>
+    <string name="licences_intro">Mekora Player ត្រូវបានបង្កើតឡើងលើគម្រោងកូដបើកចំហទាំងនេះ។ ចុចលើគម្រោងមួយ ដើម្បីមើលអាជ្ញាប័ណ្ណ និងកូដប្រភពរបស់វា។ ដោយសារវាមានកម្មវិធី GPL-3.0 កូដប្រភពរបស់កម្មវិធីនេះក៏ត្រូវបានបោះពុម្ពផ្សាយដែរ (ការកំណត់ → អំពី → កូដប្រភព)។</string>
+    <string name="licence_use_ytdlp">ស្វែងរក និងទាញយកមេឌៀ</string>
+    <string name="licence_use_youtubedl">ដំណើរការ yt-dlp លើ Android</string>
+    <string name="licence_use_ffmpeg">បំប្លែងទៅ MP3 និងបញ្ចូលវីដេអូ</string>
+    <string name="licence_use_python">ដំណើរការ yt-dlp</string>
+    <string name="licence_use_aria2">ទាញយកលឿនជាង (ស្រេចចិត្ត)</string>
+    <string name="licence_use_quickjs">ដោះស្រាយការត្រួតពិនិត្យ JavaScript របស់ YouTube</string>
+    <string name="licence_use_simpleicons">និមិត្តសញ្ញាវេទិកា (ពាណិជ្ជសញ្ញារបស់ម្ចាស់ពួកវា)</string>
+    <string name="navigate_up">ថយក្រោយ</string>
+
+    <string name="settings_about">អំពី</string>
+    <string name="settings_about_version">កំណែ %1$s</string>
+    <string name="settings_about_notice">សម្រាប់ការប្រើប្រាស់ផ្ទាល់ខ្លួន។ គោរពសិទ្ធិអ្នកនិពន្ធ និងលក្ខខណ្ឌរបស់វេទិកានីមួយៗ។</string>
+    <string name="settings_about_source">កូដប្រភព</string>
+
+    <string name="settings_background">ការទាញយកនៅផ្ទៃខាងក្រោយ</string>
+    <string name="settings_battery">ការប្រើប្រាស់ថ្ម</string>
+    <string name="settings_battery_unrestricted">គ្មានកំហិត</string>
+    <string name="settings_battery_optimized">បានបង្កើនប្រសិទ្ធភាព</string>
+    <string name="settings_battery_restricted">មានកំហិត</string>
+    <string name="settings_battery_hint_unrestricted">ការទាញយកបន្តដំណើរការនៅផ្ទៃខាងក្រោយ។ ចុចដើម្បីប្ដូរវាក្នុងព័ត៌មានកម្មវិធី។</string>
+    <string name="settings_battery_hint_optimized">Android អាចផ្អាកការទាញយកយូរៗនៅផ្ទៃខាងក្រោយ។ ចុចដើម្បីអនុញ្ញាតការប្រើប្រាស់គ្មានកំហិត។</string>
+    <string name="settings_battery_hint_restricted">ការទាញយកប្រហែលមិនដំណើរការទេ លុះត្រាតែកម្មវិធីបើក។ ក្នុងព័ត៌មានកម្មវិធី បើក ថ្ម ហើយជ្រើស គ្មានកំហិត។</string>
+    <string name="settings_quick_hint">ការទាញយករហ័សប្រើគុណភាពលំនាំដើមរបស់អ្នក។ ផ្លូវកាត់ចែករំលែក \"ទាញយក MP3\" និង \"ទាញយកវីដេអូ\" តែងតែរំលងផ្ទាំងជ្រើសទម្រង់។</string>
+
+    <!-- First-run notice -->
+    <string name="notice_title">មុនពេលអ្នកចាប់ផ្ដើម</string>
+    <string name="notice_personal_use">Mekora Player គឺសម្រាប់ការប្រើប្រាស់ផ្ទាល់ខ្លួន។</string>
+    <string name="notice_copyright">ទាញយកតែអ្វីដែលអ្នកមានសិទ្ធិប៉ុណ្ណោះ ហើយគោរពសិទ្ធិអ្នកនិពន្ធ និងលក្ខខណ្ឌរបស់វេទិកានីមួយៗ។ អ្នកទទួលខុសត្រូវចំពោះអ្វីដែលអ្នកទាញយក។</string>
+    <string name="notice_privacy">កម្មវិធីមិនប្រមូល ឬផ្ទុកឡើងអ្វីទាំងអស់។ ការទាញយករបស់អ្នកនៅលើទូរសព្ទរបស់អ្នក។</string>
+    <string name="notice_accept">ខ្ញុំយល់ហើយ</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">ទំព័រដើម</string>
+    <string name="nav_download">ទាញយក</string>
+    <string name="nav_library">បណ្ណាល័យ</string>
+
+    <!-- Home -->
+    <string name="home_url_label">បិទភ្ជាប់តំណ</string>
+    <string name="home_paste">បិទភ្ជាប់</string>
+    <string name="home_clear">សម្អាត</string>
+    <string name="home_fetch">ទាញយកព័ត៌មាន</string>
+    <string name="home_supported">វេទិកាដែលគាំទ្រ</string>
+    <string name="home_open_app">បើក %1$s</string>
+    <string name="home_empty_hint">បិទភ្ជាប់ ឬចែករំលែកតំណពី YouTube, YouTube Music, Facebook, TikTok, X, Instagram ឬ Pinterest។</string>
+    <string name="home_loading">កំពុងផ្ទុកព័ត៌មាន…</string>
+    <string name="home_updating_extractor">កំពុងធ្វើបច្ចុប្បន្នភាព yt-dlp…</string>
+    <string name="home_unsupported_warning">គេហទំព័រមិនគាំទ្រ ការទាញយកអាចបរាជ័យ</string>
+    <string name="home_no_link">រកមិនឃើញតំណក្នុងអត្ថបទនោះទេ</string>
+    <string name="home_show_formats">ជ្រើសទម្រង់</string>
+    <string name="home_clipboard_title">តំណដែលអ្នកបានចម្លង</string>
+    <string name="home_clipboard_dismiss">បោះបង់តំណដែលបានចម្លង</string>
+    <string name="added_to_queue">បានបន្ថែមទៅជួរ</string>
+    <string name="retry">ព្យាយាមម្ដងទៀត</string>
+
+    <!-- Errors: one per ErrorKind; each says what to do next -->
+    <string name="error_private">វីដេអូនេះជាឯកជន។</string>
+    <string name="error_unsupported">តំណនេះមិនត្រូវបានគាំទ្រទេ។</string>
+    <string name="error_unavailable">វីដេអូនេះមិនមាន ឬត្រូវបានដកចេញ។</string>
+    <string name="error_link_not_found">រកមិនឃើញតំណ។ វាប្រហែលជាត្រូវបានលុប។</string>
+    <string name="error_rate_limited">គេហទំព័រកំពុងកំណត់ការទាញយក។ ព្យាយាមម្ដងទៀតក្នុងរយៈពេលពីរបីនាទីទៀត។</string>
+    <string name="error_login_required">ការបង្ហោះនេះត្រូវការចូលគណនី។ នាំចូលខូគីក្នុង ការកំណត់ → ខូគីចូលគណនី រួចចុច ព្យាយាមម្ដងទៀត។</string>
+    <string name="error_no_video">ការបង្ហោះនេះមានតែរូបថត។ Mekora Player អាចទាញយកតែវីដេអូ និងសំឡេងប៉ុណ្ណោះ។</string>
+    <string name="error_network">គ្មានការតភ្ជាប់។ ពិនិត្យអ៊ីនធឺណិតរបស់អ្នក ហើយចុច ព្យាយាមម្ដងទៀត។</string>
+    <string name="error_extractor_outdated">yt-dlp ហួសសម័យ។ ធ្វើបច្ចុប្បន្នភាពក្នុង ការកំណត់ → ធ្វើបច្ចុប្បន្នភាពឥឡូវ រួចចុច ព្យាយាមម្ដងទៀត។</string>
+    <string name="error_site_changed">គេហទំព័រនេះបានផ្លាស់ប្ដូរ ហើយ yt-dlp មិនទាន់អាចដោះស្រាយវាបានទេ។ សូមព្យាយាមពេលក្រោយ។</string>
+    <string name="error_save_failed">មិនអាចរក្សាទុកឯកសារបានទេ។ ពិនិត្យថាទូរសព្ទរបស់អ្នកមានទំហំទំនេរ។</string>
+    <string name="error_unknown">ការទាញយកបរាជ័យ។</string>
+
+    <!-- Format sheet -->
+    <string name="format_audio">សំឡេង (MP3)</string>
+    <string name="format_video">វីដេអូ (MP4)</string>
+    <string name="format_quality">គុណភាព</string>
+    <string name="format_quality_best">ល្អបំផុត</string>
+    <string name="format_size_estimate">ប្រហែល %1$s</string>
+    <string name="format_size_unknown">មិនដឹងទំហំ</string>
+    <string name="format_download">ទាញយក</string>
+    <string name="show_more">បង្ហាញបន្ថែម</string>
+    <string name="show_less">បង្ហាញតិច</string>
+
+    <!-- Downloads -->
+    <string name="tab_active">កំពុងដំណើរការ</string>
+    <string name="tab_completed">បានបញ្ចប់</string>
+    <string name="tab_failed">បរាជ័យ</string>
+    <string name="empty_active">គ្មានការទាញយកកំពុងដំណើរការទេ</string>
+    <string name="empty_active_hint">បិទភ្ជាប់តំណនៅទំព័រដើម ឬចែករំលែកតំណពី YouTube, TikTok ឬកម្មវិធីផ្សេងទៀត។</string>
+    <string name="empty_completed">ការទាញយកដែលបានបញ្ចប់នឹងបង្ហាញនៅទីនេះ</string>
+    <string name="empty_failed">គ្មានការទាញយកដែលបរាជ័យទេ</string>
+    <string name="filter_all">ទាំងអស់</string>
+    <string name="empty_filtered">គ្មានការទាញយកប្រភេទឯកសារនេះនៅទីនេះទេ</string>
+    <string name="empty_search">គ្មានការទាញយកត្រូវនឹងការស្វែងរករបស់អ្នកទេ</string>
+    <string name="search_downloads">ស្វែងរកការទាញយក</string>
+    <string name="search_clear">សម្អាតការស្វែងរក</string>
+    <string name="filter_type">ប្រភេទឯកសារ៖ %1$s</string>
+    <string name="row_options">ជម្រើសសម្រាប់ %1$s</string>
+    <string name="action_pause">ផ្អាក</string>
+    <string name="action_resume">បន្ត</string>
+    <string name="action_cancel">បោះបង់</string>
+    <string name="action_retry">ព្យាយាមម្ដងទៀត</string>
+    <string name="action_open">បើក</string>
+    <string name="action_share">ចែករំលែក</string>
+    <string name="action_share_link">ចែករំលែកតំណ</string>
+    <string name="action_delete">លុប</string>
+    <string name="action_rename">ប្ដូរឈ្មោះ</string>
+    <string name="action_clip">កាត់សំឡេង</string>
+    <string name="action_open_with">បើកជាមួយ…</string>
+    <string name="player_open">បើកកម្មវិធីចាក់</string>
+    <string name="player_play">ចាក់</string>
+    <string name="player_pause">ផ្អាក</string>
+    <string name="player_close">បិទកម្មវិធីចាក់</string>
+    <string name="player_collapse">ត្រឡប់ទៅរបារ</string>
+    <string name="player_video">វីដេអូ</string>
+    <string name="player_audio">សំឡេង</string>
+    <string name="player_next">បន្ទាប់</string>
+    <string name="player_previous">មុន</string>
+    <string name="queue_play_next">ចាក់បន្ទាប់</string>
+    <string name="queue_play_next_done">នឹងចាក់បន្ទាប់</string>
+    <string name="home_more_actions">សកម្មភាពបន្ថែម</string>
+    <string name="action_add_to_queue">បន្ថែមទៅជួរ</string>
+    <string name="queue_title">បន្ទាប់ទៀត</string>
+    <string name="queue_handle">បន្ទាប់ទៀត · %1$d</string>
+    <plurals name="queue_added">
+        <item quantity="other">បានបន្ថែម %1$d ទៅ បន្ទាប់ទៀត</item>
+    </plurals>
+    <string name="queue_already">មានក្នុង បន្ទាប់ទៀត រួចហើយ</string>
+    <string name="queue_remove">ដកចេញពី បន្ទាប់ទៀត</string>
+    <string name="queue_reorder">អូសដើម្បីរៀបលំដាប់ឡើងវិញ</string>
+    <string name="queue_playing">កំពុងចាក់</string>
+    <string name="home_recent">ការទាញយកថ្មីៗ</string>
+    <string name="home_see_all">មើលទាំងអស់</string>
+    <string name="home_all_downloads">ការទាញយកទាំងអស់</string>
+    <string name="home_no_downloads">មិនទាន់មានការទាញយកដែលបានបញ្ចប់ទេ</string>
+    <string name="home_folders">ថត</string>
+    <string name="home_clips">ឃ្លីប</string>
+    <plurals name="home_tracks">
+        <item quantity="other">%1$d បទ</item>
+    </plurals>
+    <string name="home_permission_title">បង្ហាញតន្ត្រីពីទូរសព្ទនេះ</string>
+    <string name="home_permission_text">អនុញ្ញាតឱ្យចូលប្រើឯកសារសំឡេង ដើម្បីមើលថតតន្ត្រីរបស់អ្នកនៅទីនេះ។ កម្មវិធីគ្រាន់តែចាក់វា ហើយមិនដែលផ្លាស់ប្ដូរ ឬលុបវាទេ។</string>
+    <string name="home_permission_allow">អនុញ្ញាត</string>
+    <string name="home_permission_settings">បើកការកំណត់</string>
+    <string name="home_no_music">រកមិនឃើញតន្ត្រីនៅលើទូរសព្ទនេះទេ</string>
+    <string name="folder_play_all">ចាក់ទាំងអស់</string>
+    <string name="playlist_favorites">ចំណូលចិត្ត</string>
+    <string name="player_shuffle">ចាក់ចៃដន្យ</string>
+    <string name="player_in_order">ចាក់</string>
+    <string name="player_repeat_all">ចាក់ឡើងវិញទាំងអស់</string>
+    <string name="player_repeat_one">ចាក់ឡើងវិញមួយបទ</string>
+    <string name="player_sleep_timer">កម្មវិធីកំណត់ម៉ោងគេង</string>
+    <string name="player_timer">កំណត់ម៉ោង</string>
+    <string name="player_playlist">បញ្ជីចាក់</string>
+    <plurals name="player_sleep_minutes">
+        <item quantity="other">%1$d នាទី</item>
+    </plurals>
+    <string name="player_sleep_end_of_track">ចប់បទ</string>
+    <string name="player_sleep_off">បិទការកំណត់ម៉ោង</string>
+    <string name="player_favorite">ចំណូលចិត្ត</string>
+    <string name="playlist_add_to">បន្ថែមទៅបញ្ជីចាក់</string>
+    <string name="playlist_new">បញ្ជីចាក់ថ្មី</string>
+    <string name="playlist_name">ឈ្មោះបញ្ជីចាក់</string>
+    <string name="playlist_create">បង្កើត</string>
+    <string name="playlist_rename">ប្ដូរឈ្មោះបញ្ជីចាក់</string>
+    <string name="playlist_delete">លុបបញ្ជីចាក់</string>
+    <string name="playlist_delete_confirm">លុប %1$s? បទចម្រៀងនៅតែមាននៅលើទូរសព្ទរបស់អ្នក។</string>
+    <string name="playlist_added_to">បានបន្ថែមទៅ %1$s</string>
+    <string name="playlist_removed_from">បានដកចេញពី %1$s</string>
+    <string name="home_playlists">បញ្ជីចាក់</string>
+    <plurals name="playlist_songs">
+        <item quantity="other">%1$d បទ</item>
+    </plurals>
+    <string name="playlist_remove_song">ដកចេញពីបញ្ជីចាក់</string>
+    <string name="playlist_unavailable">មិនមាននៅលើទូរសព្ទនេះទេ</string>
+    <string name="playlist_empty">មិនទាន់មានបទចម្រៀងទេ។ បន្ថែមបទចម្រៀងពីកម្មវិធីចាក់ដោយប្រើ បន្ថែមទៅបញ្ជីចាក់។</string>
+    <string name="playlist_more">ជម្រើសបន្ថែម</string>
+    <string name="clip_title">កាត់សំឡេង</string>
+    <string name="clip_length">ឃ្លីប %1$s</string>
+    <string name="clip_range">%1$s – %2$s</string>
+    <string name="clip_playing_at">កំពុងចាក់ %1$s</string>
+    <string name="clip_preview">មើលជាមុន</string>
+    <string name="clip_stop">បញ្ឈប់</string>
+    <string name="clip_send">ផ្ញើ</string>
+    <string name="clip_save">រក្សាទុក</string>
+    <string name="clip_saved">បានរក្សាទុកឃ្លីបទៅ %1$s</string>
+    <string name="clip_making">កំពុងបង្កើតឃ្លីប…</string>
+    <string name="clip_failed">មិនអាចបង្កើតឃ្លីបបានទេ</string>
+    <string name="rename_title">ប្ដូរឈ្មោះឯកសារ</string>
+    <string name="rename_label">ឈ្មោះឯកសារ</string>
+    <string name="rename_save">រក្សាទុក</string>
+    <string name="rename_error_invalid">បញ្ចូលឈ្មោះ</string>
+    <string name="rename_error_exists">មានឯកសារឈ្មោះនេះរួចហើយ</string>
+    <string name="rename_error_missing">ឯកសារលែងមាននៅទីនោះទៀតហើយ</string>
+    <string name="rename_error_not_allowed">មិនអាចប្ដូរឈ្មោះឯកសារនេះពីកម្មវិធីបានទេ</string>
+    <string name="rename_error_failed">មិនអាចប្ដូរឈ្មោះឯកសារបានទេ</string>
+    <string name="no_app_to_open">គ្មានកម្មវិធីណាអាចបើកឯកសារនេះបានទេ</string>
+
+    <!-- Statuses -->
+    <string name="status_queued">ក្នុងជួរ</string>
+    <string name="status_fetching">កំពុងយកព័ត៌មាន…</string>
+    <string name="status_downloading">កំពុងទាញយក</string>
+    <string name="status_converting">កំពុងបំប្លែង…</string>
+    <string name="status_paused">បានផ្អាក</string>
+    <string name="status_done">រួចរាល់</string>
+    <string name="status_failed">បរាជ័យ</string>
+    <string name="status_cancelled">បានបោះបង់</string>
+    <string name="eta">នៅសល់ %1$s</string>
+
+    <!-- Notifications -->
+    <string name="channel_progress">វឌ្ឍនភាពទាញយក</string>
+    <string name="channel_completed">ការទាញយកដែលបានបញ្ចប់</string>
+    <string name="channel_errors">កំហុសទាញយក</string>
+    <string name="saved_to">បានរក្សាទុកទៅ %1$s</string>
+    <string name="download_failed">បរាជ័យ៖ %1$s</string>
+    <plurals name="downloads_running">
+        <item quantity="other">កំពុងទាញយក %d</item>
+    </plurals>
+</resources>

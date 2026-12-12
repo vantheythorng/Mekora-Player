@@ -77,6 +77,9 @@ import com.kwan.multidownloader.ui.components.LocalBottomContentPadding
 import com.kwan.multidownloader.ui.components.qualityLabel
 import com.kwan.multidownloader.ui.components.dropUnlessResumed
 import org.koin.androidx.compose.koinViewModel
+import androidx.activity.compose.LocalActivity
+import com.kwan.multidownloader.MultiDownloaderApp
+import com.kwan.multidownloader.ui.language.AppLanguage
 
 @Composable
 fun SettingsScreen(
@@ -328,6 +331,7 @@ private fun ExtractorSection(settings: Settings, viewModel: SettingsViewModel) {
 @Composable
 private fun AppearanceSection(settings: Settings, viewModel: SettingsViewModel) {
     SectionHeader(R.string.settings_appearance)
+    LanguageRow()
     ChoiceRow(
         title = stringResource(R.string.settings_theme),
         options = listOf(
@@ -357,6 +361,26 @@ private fun AppearanceSection(settings: Settings, viewModel: SettingsViewModel) 
             onCheckedChange = { on -> viewModel.update { it.copy(dynamicColor = on) } },
         )
     }
+}
+
+/** English or Khmer, each with its flag and its own name; picking one redraws the app in it. */
+@Composable
+private fun LanguageRow() {
+    val activity = LocalActivity.current
+    val context = LocalContext.current
+    val current = remember { AppLanguage.current(context) }
+    ChoiceRow(
+        title = stringResource(R.string.settings_language),
+        options = AppLanguage.entries.map { it to it.label },
+        selected = current,
+        onSelect = { language ->
+            if (language != current) {
+                AppLanguage.save(context, language)
+                (context.applicationContext as MultiDownloaderApp).applyLanguage()
+                activity?.recreate()
+            }
+        },
+    )
 }
 
 /** Plain-language summary of what the app does with data; keep it in line with the backup rules and network use. */

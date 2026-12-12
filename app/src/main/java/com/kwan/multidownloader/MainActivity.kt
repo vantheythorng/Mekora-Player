@@ -1,6 +1,7 @@
 package com.kwan.multidownloader
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -104,6 +105,7 @@ import com.kwan.multidownloader.ui.home.FolderScreen
 import com.kwan.multidownloader.ui.home.HomeScreen
 import com.kwan.multidownloader.ui.home.HomeTab
 import com.kwan.multidownloader.ui.home.PlaylistScreen
+import com.kwan.multidownloader.ui.language.AppLanguage
 import com.kwan.multidownloader.ui.player.FullScreenPlayer
 import com.kwan.multidownloader.ui.player.MiniPlayer
 import com.kwan.multidownloader.ui.player.PlayerViewModel
@@ -162,6 +164,10 @@ private val topLevelRoutes = listOf(
 )
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
+
     /** Bumped whenever a notification asks to open the Downloads tab. */
     private var openDownloadsRequests by mutableIntStateOf(0)
 

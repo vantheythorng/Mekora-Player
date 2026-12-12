@@ -1,6 +1,7 @@
 package com.kwan.multidownloader.playback
 
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.annotation.OptIn
@@ -16,12 +17,18 @@ import androidx.media3.session.SessionResult
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.kwan.multidownloader.MainActivity
+import com.kwan.multidownloader.ui.language.AppLanguage
 
 /**
  * Plays downloads in the app and keeps going in the background, with the media notification and
  * lock-screen controls Media3 draws for the session. The UI drives it through [PlayerConnection].
  */
 class PlaybackService : MediaSessionService() {
+    // The player notification's text (Media3's own buttons included) in the app's language.
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(AppLanguage.wrap(base))
+    }
+
     private var session: MediaSession? = null
 
     override fun onCreate() {

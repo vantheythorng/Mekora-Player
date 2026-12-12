@@ -1,6 +1,6 @@
 # Plan F: App language, with Khmer
 
-Status: Planned, not started (2026-12-12).
+Status: Built, not committed (2026-12-12); not yet tested on a device. The Khmer text is a draft for a native speaker to check.
 
 ## Context
 The app is English only (`res/values/strings.xml`: 276 strings and 2 plurals; no text is hard-coded in Kotlin). The user wants a **Language** setting with **Khmer** added, each choice shown with its **flag**.
@@ -56,6 +56,18 @@ Khmer stacks vowel signs and subscript consonants above and below the line, so i
   - download notifications and the player notification are in the chosen language;
   - every screen in Khmer, portrait and landscape: nothing clipped or overflowing; the Floating, Compact and Full size bars.
 - Phone set to Khmer, nothing chosen in the app: the app is in English. Then choose Khmer: the app is in Khmer; set the phone back to English: the app stays in Khmer.
+
+## Decisions (2026-12-12)
+Built without waiting on the open questions, using the suggestions; easy to change:
+1. **English's flag:** 🇬🇧.
+2. **Translation:** drafted (`values-km/strings.xml`, every string and plural) for a native speaker to check.
+3. **Where the row goes:** first row of Appearance.
+
+## As built
+- `ui/language/AppLanguage.kt`: the two languages with flag and own name, saved in `SharedPreferences` (`app_language`), `wrap` for `attachBaseContext`, `applyTo` for the application's resources.
+- `attachBaseContext` in `MainActivity`, `ShareReceiverActivity` and `PlaybackService`; `MultiDownloaderApp` applies it in `onCreate` and again in `onConfigurationChanged`, and `applyLanguage()` renames notification channels and republishes the share shortcuts after a change.
+- `app_name`, `share_label_download` and `home_url_placeholder` are marked `translatable="false"`.
+- `TranslationTest`: every string translated, placeholders match, English is the default.
 
 ## Open questions
 1. **English's flag:** 🇬🇧 (United Kingdom), 🇺🇸 (United States), or no flag for English?
