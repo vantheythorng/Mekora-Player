@@ -95,35 +95,23 @@
 
     <!-- Licences -->
     <string name="licences_title">Open-source licences</string>
-    <string name="licences_summary">yt-dlp, FFmpeg, Python and the other projects this app is built on</string>
+    <string name="licences_summary">Projects this app is built on</string>
     <string name="licences_intro">Mekora Player is built on these open-source projects. Tap one to see its licence and source. Because it includes GPL-3.0 software, the app\'s own source code is published too (Settings → About → Source code).</string>
     <string name="licence_use_ytdlp">finds and downloads the media</string>
     <string name="licence_use_youtubedl">runs yt-dlp on Android</string>
     <string name="licence_use_ffmpeg">converts to MP3 and merges video</string>
-    <string name="licence_use_libwebp">reads WebP thumbnails (rebuilt for 16 KB-page phones)</string>
     <string name="licence_use_python">runs yt-dlp</string>
     <string name="licence_use_aria2">faster downloads (optional)</string>
     <string name="licence_use_quickjs">solves YouTube\'s JavaScript checks</string>
-    <string name="licence_use_androidx">user interface and background work</string>
-    <string name="licence_use_kotlin">language and core libraries</string>
-    <string name="licence_use_koin">wires the app together</string>
-    <string name="licence_use_coil">loads thumbnails</string>
-    <string name="licence_use_reorderable">drag to reorder Up next and playlists</string>
-    <string name="licence_use_okhttp">network requests for thumbnails</string>
-    <string name="licence_use_jackson">used by youtubedl-android</string>
-    <string name="licence_use_commons">used by youtubedl-android</string>
-    <string name="licence_use_support">small support libraries</string>
     <string name="licence_use_simpleicons">platform logos (trademarks of their owners)</string>
     <string name="navigate_up">Back</string>
 
     <string name="settings_about">About</string>
-    <string name="settings_about_version">Version %1$s_%2$d</string>
+    <string name="settings_about_version">Version %1$s</string>
     <string name="settings_about_notice">For personal use. Respect copyright and each platform\'s terms.</string>
-    <string name="settings_about_developer">Developer</string>
-    <string name="settings_about_developer_name" translatable="false">K\'wan</string>
     <string name="settings_about_source">Source code</string>
     <string name="settings_about_source_url" translatable="false">https://github.com/vantheythorng/Multi-Downloader</string>
-    <string name="settings_about_source_label" translatable="false">github.com/vantheythorng/Multi-Downloader</string>
+    <string name="settings_about_source_label" translatable="false">GitHub</string>
 
     <string name="settings_background">Background downloads</string>
     <string name="settings_battery">Battery usage</string>

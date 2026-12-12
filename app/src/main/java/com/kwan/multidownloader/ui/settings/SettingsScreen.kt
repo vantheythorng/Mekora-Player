@@ -30,7 +30,6 @@ import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Cookie
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Gavel
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.AlertDialog
@@ -349,15 +348,10 @@ private fun AboutSection(onOpenLicences: () -> Unit) {
         headlineContent = { Text(stringResource(R.string.app_name)) },
         supportingContent = {
             Column {
-                Text(stringResource(R.string.settings_about_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE))
+                Text(stringResource(R.string.settings_about_version, BuildConfig.VERSION_NAME))
                 Text(stringResource(R.string.settings_about_notice))
             }
         },
-    )
-    ListItem(
-        headlineContent = { Text(stringResource(R.string.settings_about_developer)) },
-        supportingContent = { Text(stringResource(R.string.settings_about_developer_name)) },
-        leadingContent = { Icon(Icons.Filled.Person, contentDescription = null) },
     )
     ListItem(
         headlineContent = { Text(stringResource(R.string.licences_title)) },
