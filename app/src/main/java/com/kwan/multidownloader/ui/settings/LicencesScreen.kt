@@ -38,6 +38,7 @@ private val components = listOf(
     Component("aria2", "GPL-2.0", R.string.licence_use_aria2, "https://github.com/aria2/aria2"),
     Component("QuickJS", "MIT", R.string.licence_use_quickjs, "https://bellard.org/quickjs/"),
     Component("Simple Icons", "CC0-1.0", R.string.licence_use_simpleicons, "https://simpleicons.org"),
+    Component("Geist", "OFL-1.1", R.string.licence_use_geist, "https://github.com/vercel/geist-font"),
 )
 
 @Composable

@@ -103,6 +103,7 @@ It builds on these open-source projects, also listed in the app under **Settings
 | aria2 | GPL-2.0 |
 | QuickJS | MIT |
 | Simple Icons (platform logos) | CC0-1.0 |
+| Geist (typeface) | OFL-1.1 |
 
 The platform logos are trademarks of their owners and are shown only to label which site a link is from; Mekora Player isn't affiliated with or endorsed by any of them.
 

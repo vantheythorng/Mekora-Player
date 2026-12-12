@@ -109,6 +109,7 @@
     <string name="licence_use_aria2">ទាញយកលឿនជាង (ស្រេចចិត្ត)</string>
     <string name="licence_use_quickjs">ដោះស្រាយការត្រួតពិនិត្យ JavaScript របស់ YouTube</string>
     <string name="licence_use_simpleicons">និមិត្តសញ្ញាវេទិកា (ពាណិជ្ជសញ្ញារបស់ម្ចាស់ពួកវា)</string>
+    <string name="licence_use_geist">ពុម្ពអក្សររបស់កម្មវិធី</string>
     <string name="navigate_up">ថយក្រោយ</string>
 
     <string name="settings_about">អំពី</string>

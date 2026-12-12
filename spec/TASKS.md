@@ -64,7 +64,7 @@ Spec: [SPEC.md](SPEC.md)
 - [x] ~~**First-run notice** - personal use, respect copyright and platform terms~~ (2026-10-28)
     - Also shown before a first share, with Cancel
 - [x] ~~**Licences screen** - yt-dlp (Unlicense), ffmpeg (LGPL/GPL), youtubedl-android (GPL-3.0)~~ (2026-10-28)
-    - Plus Python, aria2, QuickJS and Simple Icons (main projects only); Settings → About → Open-source licences
+    - Plus Python, aria2, QuickJS, Simple Icons and the Geist typeface (main projects only); Settings → About → Open-source licences
 - [x] ~~**Tests** - UrlParser unit tests, option builder, DAO, ViewModels; instrumented share-in/share-out~~ (2026-10-28)
     - 40 unit tests; 14 instrumented tests (DAO, 1→2 migration, share intents, share screen, HomeViewModel) pass on the Pixel 3
 - [x] ~~**Device matrix** - Android 10, 13, 14+; arm64 + armeabi-v7a (minSdk 29, so Android 10 is the floor)~~ (2026-12-12)

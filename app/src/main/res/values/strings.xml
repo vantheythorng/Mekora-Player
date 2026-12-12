@@ -113,6 +113,7 @@
     <string name="licence_use_aria2">faster downloads (optional)</string>
     <string name="licence_use_quickjs">solves YouTube\'s JavaScript checks</string>
     <string name="licence_use_simpleicons">platform logos (trademarks of their owners)</string>
+    <string name="licence_use_geist">the app\'s typeface</string>
     <string name="navigate_up">Back</string>
 
     <string name="settings_about">About</string>
