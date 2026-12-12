@@ -84,67 +84,7 @@ Other sites are passed to yt-dlp too, flagged as "may fail". TikTok photo posts 
 
 Requires **Android 10 or newer** on a 64-bit ARM phone (arm64-v8a), which covers practically every phone from the last several years.
 
-Download the APK from [Releases](https://github.com/vantheythorng/Multi-Downloader/releases). The app is not on Google Play, whose policy doesn't allow YouTube downloaders.
-
-## Build
-
-Requirements: Android Studio with JDK 21, Android SDK platform 37. Gradle 9.4.1 and AGP 9.2.1 come with the wrapper.
-
-```sh
-./gradlew :app:assembleDebug        # app/build/outputs/apk/debug/Mekora-Player_dev_<versionName>_<versionCode>.apk
-./gradlew :app:testDebugUnitTest    # unit tests
-./gradlew :app:lintDebug
-```
-
-Builds target arm64-v8a only, so the APK carries a single copy of the native Python and FFmpeg. APKs are named `Mekora-Player_<dev|pro>_<versionName>_<versionCode>.apk` (debug = `dev`, release = `pro`); the version comes from `gradle/libs.versions.toml`.
-
-### Release signing
-
-Release builds are shrunk with R8 and signed from `secret/keystore.properties`, which is git-ignored:
-
-```properties
-storeFile=./secret/your-keystore.jks
-storePassword=…
-keyAlias=…
-keyPassword=…
-```
-
-`storeFile` is relative to the project root. Without this file, `./gradlew :app:assembleRelease` still builds, but the APKs are unsigned. Keep the keystore backed up: every update must be signed with the same key.
-
-### Instrumented tests
-
-`connectedAndroidTest` uninstalls the app afterwards, which wipes its data on your phone. To keep it, install the test APK and run it directly:
-
-```sh
-./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
-adb install -r app/build/outputs/apk/debug/Mekora-Player_dev_*.apk
-adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb shell am instrument -w com.kwan.multidownloader.test/androidx.test.runner.AndroidJUnitRunner
-adb uninstall com.kwan.multidownloader.test
-```
-
-## How it works
-
-A shared or pasted link becomes a Room row plus a WorkManager job. The worker is the only part that runs yt-dlp; the finished file is copied into MediaStore so other apps can open and share it. Playback goes through a Media3 `MediaSessionService`, which the app drives through one `MediaController`; downloads and phone files are both `PlayableMedia` to it.
-
-```
-app/src/main/java/com/kwan/multidownloader/
-├── ui/       Compose screens: Home (recent, playlists, phone folders), Download, Library, player, Settings
-├── playback/ PlaybackService (Media3 session, background playback), PlayerConnection, PlayableMedia
-├── share/    Share receiver, share intents, sharing shortcuts, opening the sites' apps
-├── domain/   Link parsing (UrlParser), models, size estimates
-├── engine/   DownloadEngine + YtDlpEngine, yt-dlp options, error mapping, yt-dlp updates
-├── data/     Room database (downloads, playlists), DataStore settings, cookies, MediaStore saving,
-│             audio clips, the phone's music (device/)
-├── work/     DownloadWorker, scheduling, notifications
-└── di/       Koin modules
-```
-
-Built with Jetpack Compose and Material 3, Koin, Room, DataStore, WorkManager, Media3 (ExoPlayer and session for the player, Transformer for clips), Coil, Reorderable and kotlinx.serialization.
-
-### 16 KB page-size devices
-
-youtubedl-android 0.18.1 bundles libwebp aligned to 4 KB pages, so on 16 KB-page devices FFmpeg can't start ([upstream issue #365](https://github.com/yausername/youtubedl-android/issues/365)). The app ships libwebp 1.6.0 rebuilt with 16 KB alignment (`app/src/main/jniLibs/`, built by `tools/webp16k/build.sh`) and swaps it in on those devices only (`engine/Ffmpeg16kFix.kt`). It stops patching once upstream's own libraries are aligned.
+Download the APK from [Releases](https://github.com/vantheythorng/Mekora-Player/releases). The app is not on Google Play, whose policy doesn't allow YouTube downloaders.
 
 ## Licence
 
@@ -159,11 +99,9 @@ It builds on these open-source projects, also listed in the app under **Settings
 | yt-dlp | Unlicense |
 | youtubedl-android | GPL-3.0 |
 | FFmpeg | LGPL-2.1 / GPL-2.0 |
-| libwebp | BSD-3-Clause |
 | Python | PSF License |
 | aria2 | GPL-2.0 |
 | QuickJS | MIT |
-| AndroidX, Kotlin, Koin, Coil, OkHttp, Jackson, Apache Commons, Reorderable | Apache-2.0 |
 | Simple Icons (platform logos) | CC0-1.0 |
 
 The platform logos are trademarks of their owners and are shown only to label which site a link is from; Mekora Player isn't affiliated with or endorsed by any of them.
@@ -172,4 +110,4 @@ youtubedl-android is GPL-3.0, which is why the app is GPL-3.0 too: anyone distri
 
 ## Author
 
-K'wan · [github.com/vantheythorng/Multi-Downloader](https://github.com/vantheythorng/Multi-Downloader)
+K'wan · [github.com/vantheythorng/Mekora-Player](https://github.com/vantheythorng/Mekora-Player)
